@@ -1,0 +1,41 @@
+{
+  "name": "mochi-chan-wallet",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:core": "esbuild src/js/core/wallet-core.ts --bundle --format=iife --global-name=WalletCore --footer:js=\"if(typeof module==='object'&&module.exports){module.exports=WalletCore;}\" --outfile=src/js/core/wallet-core.cjs --platform=browser --target=es2022",
+    "build": "npm run build:core && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node server.cjs",
+    "typecheck": "tsc --noEmit",
+    "test:core": "node --test tests/wallet-core.test.cjs",
+    "test:smoke": "node --test tests/smoke.test.cjs",
+    "test": "npm run test:unit && npm run test:ui",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm test && npm run build",
+    "lint": "tsc --noEmit",
+    "test:unit": "npm run build:core && node --test tests/wallet-core.test.cjs tests/smoke.test.cjs",
+    "test:ui": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

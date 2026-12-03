@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+coverage/
+.vite/
+reports/
+playwright-report/
+
+# Secrets / credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.pypirc
+.netrc
+secrets/
