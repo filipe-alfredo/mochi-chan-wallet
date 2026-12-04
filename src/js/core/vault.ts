@@ -8,7 +8,8 @@
  */
 
 const STORAGE_KEY = 'mochi-chan-vault-v1';
-const ITERATIONS = 310_000;
+/** OWASP Password Storage Cheat Sheet (accessed 2026-12-04): PBKDF2-HMAC-SHA256 >= 600,000. */
+export const VAULT_ITERATIONS = 600_000;
 
 export type VaultPayload = {
   alias: string;
@@ -40,7 +41,7 @@ async function deriveKey(pin: string, salt: Uint8Array): Promise<CryptoKey> {
   const api = subtle();
   const material = await api.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
   return api.deriveKey(
-    { name: 'PBKDF2', salt: salt as BufferSource, iterations: ITERATIONS, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: salt as BufferSource, iterations: VAULT_ITERATIONS, hash: 'SHA-256' },
     material,
     { name: 'AES-GCM', length: 256 },
     false,

@@ -21,9 +21,9 @@ async function waitForServer(url, attempts = 30, delay = 100) {
 }
 
 test('server serves React app shell', async () => {
-  const cwd = path.join(__dirname, '..');
+  const cwd = path.join(__dirname, '..', '..');
   const port = 3100 + Math.floor(Math.random() * 500);
-  const p = spawn(process.execPath, ['server.cjs'], { cwd, env: { ...process.env, PORT: String(port), NO_OPEN: '1' }, stdio: 'ignore' });
+  const p = spawn(process.execPath, ['scripts/server.cjs'], { cwd, env: { ...process.env, PORT: String(port), NO_OPEN: '1' }, stdio: 'ignore' });
   try {
     const html = await waitForServer(`http://localhost:${port}/`);
     assert.equal(html.status, 200);

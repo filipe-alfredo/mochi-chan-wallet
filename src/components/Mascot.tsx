@@ -21,5 +21,9 @@ function mascotSVG(mood: Mood = 'happy') {
 }
 
 export function Mascot({ mood = 'happy' }: { mood?: Mood }) {
-  return <div className="mas" aria-hidden="true" dangerouslySetInnerHTML={{ __html: mascotSVG(mood) }} />;
+  // Input is a closed union of internal moods; no repository/user data reaches this HTML.
+  // Defensive guard keeps future changes from turning it into an XSS sink.
+  const html = mascotSVG(mood);
+  if (/<script|javascript:|\son[a-z]+\s*=/i.test(html)) return <div className="mas" aria-hidden="true" />;
+  return <div className="mas" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 }
