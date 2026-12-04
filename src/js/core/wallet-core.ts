@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { validBase58Check, validEip55 } from './address-checksum';
+import { validBase58Check, validBech32, validCashAddr, validEip55, validSolAddressFormat, validXrpAddress } from './address-checksum';
 
 /** Legacy tuple shape kept for backward compatibility with classic-script app. */
 export type CoinTuple = [name: string, symbol: string, color: string, icon: string, balance: number, priceBRL: number, change: string, address: string, network: string, fee: number];
@@ -87,12 +87,21 @@ export function validateAddressForNetwork(ad: unknown, networkOrSymbol: unknown)
   const evm = ['eth', 'ethereum', 'polygon', 'arbitrum', 'optimism', 'avalanche'];
   if (evm.includes(k)) return validEip55(s);
 
-  const base58Legacy = ['btc', 'bitcoin', 'bch', 'bitcoin cash', 'ltc', 'litecoin', 'doge', 'dogecoin'];
-  const isBech32 = /^(bc1|ltc1)/i.test(s);
-  const isCashAddr = s.startsWith('bitcoincash:');
-  if (base58Legacy.includes(k) && !isBech32 && !isCashAddr) return validBase58Check(s);
+  const lower = s.toLowerCase();
 
-  // bech32/cashaddr/SOL/XRP checksums are not implemented here; format regex only.
+  if (k === 'btc' || k === 'bitcoin') {
+    return /^bc1/i.test(s) ? validBech32(s, 'bc') : validBase58Check(s);
+  }
+  if (k === 'ltc' || k === 'litecoin') {
+    return /^ltc1/i.test(s) ? validBech32(s, 'ltc') : validBase58Check(s);
+  }
+  if (k === 'bch' || k === 'bitcoin cash') {
+    return lower.startsWith('bitcoincash:') ? validCashAddr(lower) : validBase58Check(s);
+  }
+  if (k === 'doge' || k === 'dogecoin') return validBase58Check(s);
+  if (k === 'xrp' || k === 'xrp ledger') return validXrpAddress(s);
+  if (k === 'sol' || k === 'solana') return validSolAddressFormat(s); // Solana has no checksum; format+32-byte base58 only.
+
   return true;
 }
 

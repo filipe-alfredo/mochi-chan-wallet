@@ -31,6 +31,12 @@ test('validateAddressForNetwork validates by network/symbol', () => {
   assert.equal(validateAddressForNetwork('7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', 'SOL'), true);
   assert.equal(validateAddressForNetwork('rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY', 'XRP Ledger'), true);
   assert.equal(validateAddressForNetwork('0x71c7656EC7ab88b098defB751B7401B5f6d8976F', 'ETH'), false); // bad EIP-55 case
+  assert.equal(validateAddressForNetwork('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh', 'BTC'), true); // bech32 checksum
+  assert.equal(validateAddressForNetwork('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlj', 'BTC'), false);
+  assert.equal(validateAddressForNetwork('rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY', 'XRP Ledger'), true);
+  assert.equal(validateAddressForNetwork('rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDX', 'XRP Ledger'), false);
+  assert.equal(validateAddressForNetwork('bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a', 'BCH'), true);
+  assert.equal(validateAddressForNetwork('bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6b', 'BCH'), false);
   assert.equal(validateAddressForNetwork('a'.repeat(30), 'rede-desconhecida'), false);
 });
 

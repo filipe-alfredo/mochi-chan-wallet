@@ -2113,6 +2113,1438 @@ var WalletCore = (() => {
     }
   });
 
+  // node_modules/cashaddrjs/src/validation.js
+  var require_validation = __commonJS({
+    "node_modules/cashaddrjs/src/validation.js"(exports, module) {
+      "use strict";
+      function ValidationError(message) {
+        var error = new Error();
+        this.name = error.name = "ValidationError";
+        this.message = error.message = message;
+        this.stack = error.stack;
+      }
+      ValidationError.prototype = Object.create(Error.prototype);
+      function validate(condition, message) {
+        if (!condition) {
+          throw new ValidationError(message);
+        }
+      }
+      module.exports = {
+        ValidationError,
+        validate
+      };
+    }
+  });
+
+  // node_modules/cashaddrjs/src/base32.js
+  var require_base32 = __commonJS({
+    "node_modules/cashaddrjs/src/base32.js"(exports, module) {
+      "use strict";
+      var validate = require_validation().validate;
+      var CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      var CHARSET_INVERSE_INDEX = {
+        "q": 0,
+        "p": 1,
+        "z": 2,
+        "r": 3,
+        "y": 4,
+        "9": 5,
+        "x": 6,
+        "8": 7,
+        "g": 8,
+        "f": 9,
+        "2": 10,
+        "t": 11,
+        "v": 12,
+        "d": 13,
+        "w": 14,
+        "0": 15,
+        "s": 16,
+        "3": 17,
+        "j": 18,
+        "n": 19,
+        "5": 20,
+        "4": 21,
+        "k": 22,
+        "h": 23,
+        "c": 24,
+        "e": 25,
+        "6": 26,
+        "m": 27,
+        "u": 28,
+        "a": 29,
+        "7": 30,
+        "l": 31
+      };
+      function encode(data) {
+        validate(data instanceof Uint8Array, "Invalid data: " + data + ".");
+        var base32 = "";
+        for (var i = 0; i < data.length; ++i) {
+          var value = data[i];
+          validate(0 <= value && value < 32, "Invalid value: " + value + ".");
+          base32 += CHARSET[value];
+        }
+        return base32;
+      }
+      function decode(string) {
+        validate(typeof string === "string", "Invalid base32-encoded string: " + string + ".");
+        var data = new Uint8Array(string.length);
+        for (var i = 0; i < string.length; ++i) {
+          var value = string[i];
+          validate(value in CHARSET_INVERSE_INDEX, "Invalid value: " + value + ".");
+          data[i] = CHARSET_INVERSE_INDEX[value];
+        }
+        return data;
+      }
+      module.exports = {
+        encode,
+        decode
+      };
+    }
+  });
+
+  // node_modules/big-integer/BigInteger.js
+  var require_BigInteger = __commonJS({
+    "node_modules/big-integer/BigInteger.js"(exports, module) {
+      var bigInt = (function(undefined2) {
+        "use strict";
+        var BASE = 1e7, LOG_BASE = 7, MAX_INT = 9007199254740992, MAX_INT_ARR = smallToArray(MAX_INT), LOG_MAX_INT = Math.log(MAX_INT);
+        function Integer(v, radix) {
+          if (typeof v === "undefined") return Integer[0];
+          if (typeof radix !== "undefined") return +radix === 10 ? parseValue(v) : parseBase(v, radix);
+          return parseValue(v);
+        }
+        function BigInteger(value, sign) {
+          this.value = value;
+          this.sign = sign;
+          this.isSmall = false;
+        }
+        BigInteger.prototype = Object.create(Integer.prototype);
+        function SmallInteger(value) {
+          this.value = value;
+          this.sign = value < 0;
+          this.isSmall = true;
+        }
+        SmallInteger.prototype = Object.create(Integer.prototype);
+        function isPrecise(n) {
+          return -MAX_INT < n && n < MAX_INT;
+        }
+        function smallToArray(n) {
+          if (n < 1e7)
+            return [n];
+          if (n < 1e14)
+            return [n % 1e7, Math.floor(n / 1e7)];
+          return [n % 1e7, Math.floor(n / 1e7) % 1e7, Math.floor(n / 1e14)];
+        }
+        function arrayToSmall(arr) {
+          trim(arr);
+          var length = arr.length;
+          if (length < 4 && compareAbs(arr, MAX_INT_ARR) < 0) {
+            switch (length) {
+              case 0:
+                return 0;
+              case 1:
+                return arr[0];
+              case 2:
+                return arr[0] + arr[1] * BASE;
+              default:
+                return arr[0] + (arr[1] + arr[2] * BASE) * BASE;
+            }
+          }
+          return arr;
+        }
+        function trim(v) {
+          var i2 = v.length;
+          while (v[--i2] === 0) ;
+          v.length = i2 + 1;
+        }
+        function createArray(length) {
+          var x = new Array(length);
+          var i2 = -1;
+          while (++i2 < length) {
+            x[i2] = 0;
+          }
+          return x;
+        }
+        function truncate(n) {
+          if (n > 0) return Math.floor(n);
+          return Math.ceil(n);
+        }
+        function add(a, b) {
+          var l_a = a.length, l_b = b.length, r = new Array(l_a), carry = 0, base = BASE, sum, i2;
+          for (i2 = 0; i2 < l_b; i2++) {
+            sum = a[i2] + b[i2] + carry;
+            carry = sum >= base ? 1 : 0;
+            r[i2] = sum - carry * base;
+          }
+          while (i2 < l_a) {
+            sum = a[i2] + carry;
+            carry = sum === base ? 1 : 0;
+            r[i2++] = sum - carry * base;
+          }
+          if (carry > 0) r.push(carry);
+          return r;
+        }
+        function addAny(a, b) {
+          if (a.length >= b.length) return add(a, b);
+          return add(b, a);
+        }
+        function addSmall(a, carry) {
+          var l = a.length, r = new Array(l), base = BASE, sum, i2;
+          for (i2 = 0; i2 < l; i2++) {
+            sum = a[i2] - base + carry;
+            carry = Math.floor(sum / base);
+            r[i2] = sum - carry * base;
+            carry += 1;
+          }
+          while (carry > 0) {
+            r[i2++] = carry % base;
+            carry = Math.floor(carry / base);
+          }
+          return r;
+        }
+        BigInteger.prototype.add = function(v) {
+          var n = parseValue(v);
+          if (this.sign !== n.sign) {
+            return this.subtract(n.negate());
+          }
+          var a = this.value, b = n.value;
+          if (n.isSmall) {
+            return new BigInteger(addSmall(a, Math.abs(b)), this.sign);
+          }
+          return new BigInteger(addAny(a, b), this.sign);
+        };
+        BigInteger.prototype.plus = BigInteger.prototype.add;
+        SmallInteger.prototype.add = function(v) {
+          var n = parseValue(v);
+          var a = this.value;
+          if (a < 0 !== n.sign) {
+            return this.subtract(n.negate());
+          }
+          var b = n.value;
+          if (n.isSmall) {
+            if (isPrecise(a + b)) return new SmallInteger(a + b);
+            b = smallToArray(Math.abs(b));
+          }
+          return new BigInteger(addSmall(b, Math.abs(a)), a < 0);
+        };
+        SmallInteger.prototype.plus = SmallInteger.prototype.add;
+        function subtract(a, b) {
+          var a_l = a.length, b_l = b.length, r = new Array(a_l), borrow = 0, base = BASE, i2, difference;
+          for (i2 = 0; i2 < b_l; i2++) {
+            difference = a[i2] - borrow - b[i2];
+            if (difference < 0) {
+              difference += base;
+              borrow = 1;
+            } else borrow = 0;
+            r[i2] = difference;
+          }
+          for (i2 = b_l; i2 < a_l; i2++) {
+            difference = a[i2] - borrow;
+            if (difference < 0) difference += base;
+            else {
+              r[i2++] = difference;
+              break;
+            }
+            r[i2] = difference;
+          }
+          for (; i2 < a_l; i2++) {
+            r[i2] = a[i2];
+          }
+          trim(r);
+          return r;
+        }
+        function subtractAny(a, b, sign) {
+          var value;
+          if (compareAbs(a, b) >= 0) {
+            value = subtract(a, b);
+          } else {
+            value = subtract(b, a);
+            sign = !sign;
+          }
+          value = arrayToSmall(value);
+          if (typeof value === "number") {
+            if (sign) value = -value;
+            return new SmallInteger(value);
+          }
+          return new BigInteger(value, sign);
+        }
+        function subtractSmall(a, b, sign) {
+          var l = a.length, r = new Array(l), carry = -b, base = BASE, i2, difference;
+          for (i2 = 0; i2 < l; i2++) {
+            difference = a[i2] + carry;
+            carry = Math.floor(difference / base);
+            difference %= base;
+            r[i2] = difference < 0 ? difference + base : difference;
+          }
+          r = arrayToSmall(r);
+          if (typeof r === "number") {
+            if (sign) r = -r;
+            return new SmallInteger(r);
+          }
+          return new BigInteger(r, sign);
+        }
+        BigInteger.prototype.subtract = function(v) {
+          var n = parseValue(v);
+          if (this.sign !== n.sign) {
+            return this.add(n.negate());
+          }
+          var a = this.value, b = n.value;
+          if (n.isSmall)
+            return subtractSmall(a, Math.abs(b), this.sign);
+          return subtractAny(a, b, this.sign);
+        };
+        BigInteger.prototype.minus = BigInteger.prototype.subtract;
+        SmallInteger.prototype.subtract = function(v) {
+          var n = parseValue(v);
+          var a = this.value;
+          if (a < 0 !== n.sign) {
+            return this.add(n.negate());
+          }
+          var b = n.value;
+          if (n.isSmall) {
+            return new SmallInteger(a - b);
+          }
+          return subtractSmall(b, Math.abs(a), a >= 0);
+        };
+        SmallInteger.prototype.minus = SmallInteger.prototype.subtract;
+        BigInteger.prototype.negate = function() {
+          return new BigInteger(this.value, !this.sign);
+        };
+        SmallInteger.prototype.negate = function() {
+          var sign = this.sign;
+          var small = new SmallInteger(-this.value);
+          small.sign = !sign;
+          return small;
+        };
+        BigInteger.prototype.abs = function() {
+          return new BigInteger(this.value, false);
+        };
+        SmallInteger.prototype.abs = function() {
+          return new SmallInteger(Math.abs(this.value));
+        };
+        function multiplyLong(a, b) {
+          var a_l = a.length, b_l = b.length, l = a_l + b_l, r = createArray(l), base = BASE, product, carry, i2, a_i, b_j;
+          for (i2 = 0; i2 < a_l; ++i2) {
+            a_i = a[i2];
+            for (var j = 0; j < b_l; ++j) {
+              b_j = b[j];
+              product = a_i * b_j + r[i2 + j];
+              carry = Math.floor(product / base);
+              r[i2 + j] = product - carry * base;
+              r[i2 + j + 1] += carry;
+            }
+          }
+          trim(r);
+          return r;
+        }
+        function multiplySmall(a, b) {
+          var l = a.length, r = new Array(l), base = BASE, carry = 0, product, i2;
+          for (i2 = 0; i2 < l; i2++) {
+            product = a[i2] * b + carry;
+            carry = Math.floor(product / base);
+            r[i2] = product - carry * base;
+          }
+          while (carry > 0) {
+            r[i2++] = carry % base;
+            carry = Math.floor(carry / base);
+          }
+          return r;
+        }
+        function shiftLeft(x, n) {
+          var r = [];
+          while (n-- > 0) r.push(0);
+          return r.concat(x);
+        }
+        function multiplyKaratsuba(x, y) {
+          var n = Math.max(x.length, y.length);
+          if (n <= 30) return multiplyLong(x, y);
+          n = Math.ceil(n / 2);
+          var b = x.slice(n), a = x.slice(0, n), d = y.slice(n), c = y.slice(0, n);
+          var ac = multiplyKaratsuba(a, c), bd = multiplyKaratsuba(b, d), abcd = multiplyKaratsuba(addAny(a, b), addAny(c, d));
+          var product = addAny(addAny(ac, shiftLeft(subtract(subtract(abcd, ac), bd), n)), shiftLeft(bd, 2 * n));
+          trim(product);
+          return product;
+        }
+        function useKaratsuba(l1, l2) {
+          return -0.012 * l1 - 0.012 * l2 + 15e-6 * l1 * l2 > 0;
+        }
+        BigInteger.prototype.multiply = function(v) {
+          var n = parseValue(v), a = this.value, b = n.value, sign = this.sign !== n.sign, abs;
+          if (n.isSmall) {
+            if (b === 0) return Integer[0];
+            if (b === 1) return this;
+            if (b === -1) return this.negate();
+            abs = Math.abs(b);
+            if (abs < BASE) {
+              return new BigInteger(multiplySmall(a, abs), sign);
+            }
+            b = smallToArray(abs);
+          }
+          if (useKaratsuba(a.length, b.length))
+            return new BigInteger(multiplyKaratsuba(a, b), sign);
+          return new BigInteger(multiplyLong(a, b), sign);
+        };
+        BigInteger.prototype.times = BigInteger.prototype.multiply;
+        function multiplySmallAndArray(a, b, sign) {
+          if (a < BASE) {
+            return new BigInteger(multiplySmall(b, a), sign);
+          }
+          return new BigInteger(multiplyLong(b, smallToArray(a)), sign);
+        }
+        SmallInteger.prototype._multiplyBySmall = function(a) {
+          if (isPrecise(a.value * this.value)) {
+            return new SmallInteger(a.value * this.value);
+          }
+          return multiplySmallAndArray(Math.abs(a.value), smallToArray(Math.abs(this.value)), this.sign !== a.sign);
+        };
+        BigInteger.prototype._multiplyBySmall = function(a) {
+          if (a.value === 0) return Integer[0];
+          if (a.value === 1) return this;
+          if (a.value === -1) return this.negate();
+          return multiplySmallAndArray(Math.abs(a.value), this.value, this.sign !== a.sign);
+        };
+        SmallInteger.prototype.multiply = function(v) {
+          return parseValue(v)._multiplyBySmall(this);
+        };
+        SmallInteger.prototype.times = SmallInteger.prototype.multiply;
+        function square(a) {
+          var l = a.length, r = createArray(l + l), base = BASE, product, carry, i2, a_i, a_j;
+          for (i2 = 0; i2 < l; i2++) {
+            a_i = a[i2];
+            carry = 0 - a_i * a_i;
+            for (var j = i2; j < l; j++) {
+              a_j = a[j];
+              product = 2 * (a_i * a_j) + r[i2 + j] + carry;
+              carry = Math.floor(product / base);
+              r[i2 + j] = product - carry * base;
+            }
+            r[i2 + l] = carry;
+          }
+          trim(r);
+          return r;
+        }
+        BigInteger.prototype.square = function() {
+          return new BigInteger(square(this.value), false);
+        };
+        SmallInteger.prototype.square = function() {
+          var value = this.value * this.value;
+          if (isPrecise(value)) return new SmallInteger(value);
+          return new BigInteger(square(smallToArray(Math.abs(this.value))), false);
+        };
+        function divMod1(a, b) {
+          var a_l = a.length, b_l = b.length, base = BASE, result = createArray(b.length), divisorMostSignificantDigit = b[b_l - 1], lambda = Math.ceil(base / (2 * divisorMostSignificantDigit)), remainder = multiplySmall(a, lambda), divisor = multiplySmall(b, lambda), quotientDigit, shift, carry, borrow, i2, l, q;
+          if (remainder.length <= a_l) remainder.push(0);
+          divisor.push(0);
+          divisorMostSignificantDigit = divisor[b_l - 1];
+          for (shift = a_l - b_l; shift >= 0; shift--) {
+            quotientDigit = base - 1;
+            if (remainder[shift + b_l] !== divisorMostSignificantDigit) {
+              quotientDigit = Math.floor((remainder[shift + b_l] * base + remainder[shift + b_l - 1]) / divisorMostSignificantDigit);
+            }
+            carry = 0;
+            borrow = 0;
+            l = divisor.length;
+            for (i2 = 0; i2 < l; i2++) {
+              carry += quotientDigit * divisor[i2];
+              q = Math.floor(carry / base);
+              borrow += remainder[shift + i2] - (carry - q * base);
+              carry = q;
+              if (borrow < 0) {
+                remainder[shift + i2] = borrow + base;
+                borrow = -1;
+              } else {
+                remainder[shift + i2] = borrow;
+                borrow = 0;
+              }
+            }
+            while (borrow !== 0) {
+              quotientDigit -= 1;
+              carry = 0;
+              for (i2 = 0; i2 < l; i2++) {
+                carry += remainder[shift + i2] - base + divisor[i2];
+                if (carry < 0) {
+                  remainder[shift + i2] = carry + base;
+                  carry = 0;
+                } else {
+                  remainder[shift + i2] = carry;
+                  carry = 1;
+                }
+              }
+              borrow += carry;
+            }
+            result[shift] = quotientDigit;
+          }
+          remainder = divModSmall(remainder, lambda)[0];
+          return [arrayToSmall(result), arrayToSmall(remainder)];
+        }
+        function divMod2(a, b) {
+          var a_l = a.length, b_l = b.length, result = [], part = [], base = BASE, guess, xlen, highx, highy, check;
+          while (a_l) {
+            part.unshift(a[--a_l]);
+            trim(part);
+            if (compareAbs(part, b) < 0) {
+              result.push(0);
+              continue;
+            }
+            xlen = part.length;
+            highx = part[xlen - 1] * base + part[xlen - 2];
+            highy = b[b_l - 1] * base + b[b_l - 2];
+            if (xlen > b_l) {
+              highx = (highx + 1) * base;
+            }
+            guess = Math.ceil(highx / highy);
+            do {
+              check = multiplySmall(b, guess);
+              if (compareAbs(check, part) <= 0) break;
+              guess--;
+            } while (guess);
+            result.push(guess);
+            part = subtract(part, check);
+          }
+          result.reverse();
+          return [arrayToSmall(result), arrayToSmall(part)];
+        }
+        function divModSmall(value, lambda) {
+          var length = value.length, quotient = createArray(length), base = BASE, i2, q, remainder, divisor;
+          remainder = 0;
+          for (i2 = length - 1; i2 >= 0; --i2) {
+            divisor = remainder * base + value[i2];
+            q = truncate(divisor / lambda);
+            remainder = divisor - q * lambda;
+            quotient[i2] = q | 0;
+          }
+          return [quotient, remainder | 0];
+        }
+        function divModAny(self, v) {
+          var value, n = parseValue(v);
+          var a = self.value, b = n.value;
+          var quotient;
+          if (b === 0) throw new Error("Cannot divide by zero");
+          if (self.isSmall) {
+            if (n.isSmall) {
+              return [new SmallInteger(truncate(a / b)), new SmallInteger(a % b)];
+            }
+            return [Integer[0], self];
+          }
+          if (n.isSmall) {
+            if (b === 1) return [self, Integer[0]];
+            if (b == -1) return [self.negate(), Integer[0]];
+            var abs = Math.abs(b);
+            if (abs < BASE) {
+              value = divModSmall(a, abs);
+              quotient = arrayToSmall(value[0]);
+              var remainder = value[1];
+              if (self.sign) remainder = -remainder;
+              if (typeof quotient === "number") {
+                if (self.sign !== n.sign) quotient = -quotient;
+                return [new SmallInteger(quotient), new SmallInteger(remainder)];
+              }
+              return [new BigInteger(quotient, self.sign !== n.sign), new SmallInteger(remainder)];
+            }
+            b = smallToArray(abs);
+          }
+          var comparison = compareAbs(a, b);
+          if (comparison === -1) return [Integer[0], self];
+          if (comparison === 0) return [Integer[self.sign === n.sign ? 1 : -1], Integer[0]];
+          if (a.length + b.length <= 200)
+            value = divMod1(a, b);
+          else value = divMod2(a, b);
+          quotient = value[0];
+          var qSign = self.sign !== n.sign, mod = value[1], mSign = self.sign;
+          if (typeof quotient === "number") {
+            if (qSign) quotient = -quotient;
+            quotient = new SmallInteger(quotient);
+          } else quotient = new BigInteger(quotient, qSign);
+          if (typeof mod === "number") {
+            if (mSign) mod = -mod;
+            mod = new SmallInteger(mod);
+          } else mod = new BigInteger(mod, mSign);
+          return [quotient, mod];
+        }
+        BigInteger.prototype.divmod = function(v) {
+          var result = divModAny(this, v);
+          return {
+            quotient: result[0],
+            remainder: result[1]
+          };
+        };
+        SmallInteger.prototype.divmod = BigInteger.prototype.divmod;
+        BigInteger.prototype.divide = function(v) {
+          return divModAny(this, v)[0];
+        };
+        SmallInteger.prototype.over = SmallInteger.prototype.divide = BigInteger.prototype.over = BigInteger.prototype.divide;
+        BigInteger.prototype.mod = function(v) {
+          return divModAny(this, v)[1];
+        };
+        SmallInteger.prototype.remainder = SmallInteger.prototype.mod = BigInteger.prototype.remainder = BigInteger.prototype.mod;
+        BigInteger.prototype.pow = function(v) {
+          var n = parseValue(v), a = this.value, b = n.value, value, x, y;
+          if (b === 0) return Integer[1];
+          if (a === 0) return Integer[0];
+          if (a === 1) return Integer[1];
+          if (a === -1) return n.isEven() ? Integer[1] : Integer[-1];
+          if (n.sign) {
+            return Integer[0];
+          }
+          if (!n.isSmall) throw new Error("The exponent " + n.toString() + " is too large.");
+          if (this.isSmall) {
+            if (isPrecise(value = Math.pow(a, b)))
+              return new SmallInteger(truncate(value));
+          }
+          x = this;
+          y = Integer[1];
+          while (true) {
+            if (b & true) {
+              y = y.times(x);
+              --b;
+            }
+            if (b === 0) break;
+            b /= 2;
+            x = x.square();
+          }
+          return y;
+        };
+        SmallInteger.prototype.pow = BigInteger.prototype.pow;
+        BigInteger.prototype.modPow = function(exp, mod) {
+          exp = parseValue(exp);
+          mod = parseValue(mod);
+          if (mod.isZero()) throw new Error("Cannot take modPow with modulus 0");
+          var r = Integer[1], base = this.mod(mod);
+          while (exp.isPositive()) {
+            if (base.isZero()) return Integer[0];
+            if (exp.isOdd()) r = r.multiply(base).mod(mod);
+            exp = exp.divide(2);
+            base = base.square().mod(mod);
+          }
+          return r;
+        };
+        SmallInteger.prototype.modPow = BigInteger.prototype.modPow;
+        function compareAbs(a, b) {
+          if (a.length !== b.length) {
+            return a.length > b.length ? 1 : -1;
+          }
+          for (var i2 = a.length - 1; i2 >= 0; i2--) {
+            if (a[i2] !== b[i2]) return a[i2] > b[i2] ? 1 : -1;
+          }
+          return 0;
+        }
+        BigInteger.prototype.compareAbs = function(v) {
+          var n = parseValue(v), a = this.value, b = n.value;
+          if (n.isSmall) return 1;
+          return compareAbs(a, b);
+        };
+        SmallInteger.prototype.compareAbs = function(v) {
+          var n = parseValue(v), a = Math.abs(this.value), b = n.value;
+          if (n.isSmall) {
+            b = Math.abs(b);
+            return a === b ? 0 : a > b ? 1 : -1;
+          }
+          return -1;
+        };
+        BigInteger.prototype.compare = function(v) {
+          if (v === Infinity) {
+            return -1;
+          }
+          if (v === -Infinity) {
+            return 1;
+          }
+          var n = parseValue(v), a = this.value, b = n.value;
+          if (this.sign !== n.sign) {
+            return n.sign ? 1 : -1;
+          }
+          if (n.isSmall) {
+            return this.sign ? -1 : 1;
+          }
+          return compareAbs(a, b) * (this.sign ? -1 : 1);
+        };
+        BigInteger.prototype.compareTo = BigInteger.prototype.compare;
+        SmallInteger.prototype.compare = function(v) {
+          if (v === Infinity) {
+            return -1;
+          }
+          if (v === -Infinity) {
+            return 1;
+          }
+          var n = parseValue(v), a = this.value, b = n.value;
+          if (n.isSmall) {
+            return a == b ? 0 : a > b ? 1 : -1;
+          }
+          if (a < 0 !== n.sign) {
+            return a < 0 ? -1 : 1;
+          }
+          return a < 0 ? 1 : -1;
+        };
+        SmallInteger.prototype.compareTo = SmallInteger.prototype.compare;
+        BigInteger.prototype.equals = function(v) {
+          return this.compare(v) === 0;
+        };
+        SmallInteger.prototype.eq = SmallInteger.prototype.equals = BigInteger.prototype.eq = BigInteger.prototype.equals;
+        BigInteger.prototype.notEquals = function(v) {
+          return this.compare(v) !== 0;
+        };
+        SmallInteger.prototype.neq = SmallInteger.prototype.notEquals = BigInteger.prototype.neq = BigInteger.prototype.notEquals;
+        BigInteger.prototype.greater = function(v) {
+          return this.compare(v) > 0;
+        };
+        SmallInteger.prototype.gt = SmallInteger.prototype.greater = BigInteger.prototype.gt = BigInteger.prototype.greater;
+        BigInteger.prototype.lesser = function(v) {
+          return this.compare(v) < 0;
+        };
+        SmallInteger.prototype.lt = SmallInteger.prototype.lesser = BigInteger.prototype.lt = BigInteger.prototype.lesser;
+        BigInteger.prototype.greaterOrEquals = function(v) {
+          return this.compare(v) >= 0;
+        };
+        SmallInteger.prototype.geq = SmallInteger.prototype.greaterOrEquals = BigInteger.prototype.geq = BigInteger.prototype.greaterOrEquals;
+        BigInteger.prototype.lesserOrEquals = function(v) {
+          return this.compare(v) <= 0;
+        };
+        SmallInteger.prototype.leq = SmallInteger.prototype.lesserOrEquals = BigInteger.prototype.leq = BigInteger.prototype.lesserOrEquals;
+        BigInteger.prototype.isEven = function() {
+          return (this.value[0] & 1) === 0;
+        };
+        SmallInteger.prototype.isEven = function() {
+          return (this.value & 1) === 0;
+        };
+        BigInteger.prototype.isOdd = function() {
+          return (this.value[0] & 1) === 1;
+        };
+        SmallInteger.prototype.isOdd = function() {
+          return (this.value & 1) === 1;
+        };
+        BigInteger.prototype.isPositive = function() {
+          return !this.sign;
+        };
+        SmallInteger.prototype.isPositive = function() {
+          return this.value > 0;
+        };
+        BigInteger.prototype.isNegative = function() {
+          return this.sign;
+        };
+        SmallInteger.prototype.isNegative = function() {
+          return this.value < 0;
+        };
+        BigInteger.prototype.isUnit = function() {
+          return false;
+        };
+        SmallInteger.prototype.isUnit = function() {
+          return Math.abs(this.value) === 1;
+        };
+        BigInteger.prototype.isZero = function() {
+          return false;
+        };
+        SmallInteger.prototype.isZero = function() {
+          return this.value === 0;
+        };
+        BigInteger.prototype.isDivisibleBy = function(v) {
+          var n = parseValue(v);
+          var value = n.value;
+          if (value === 0) return false;
+          if (value === 1) return true;
+          if (value === 2) return this.isEven();
+          return this.mod(n).equals(Integer[0]);
+        };
+        SmallInteger.prototype.isDivisibleBy = BigInteger.prototype.isDivisibleBy;
+        function isBasicPrime(v) {
+          var n = v.abs();
+          if (n.isUnit()) return false;
+          if (n.equals(2) || n.equals(3) || n.equals(5)) return true;
+          if (n.isEven() || n.isDivisibleBy(3) || n.isDivisibleBy(5)) return false;
+          if (n.lesser(49)) return true;
+        }
+        function millerRabinTest(n, a) {
+          var nPrev = n.prev(), b = nPrev, r = 0, d, t, i2, x;
+          while (b.isEven()) b = b.divide(2), r++;
+          next: for (i2 = 0; i2 < a.length; i2++) {
+            if (n.lesser(a[i2])) continue;
+            x = bigInt(a[i2]).modPow(b, n);
+            if (x.equals(Integer[1]) || x.equals(nPrev)) continue;
+            for (d = r - 1; d != 0; d--) {
+              x = x.square().mod(n);
+              if (x.isUnit()) return false;
+              if (x.equals(nPrev)) continue next;
+            }
+            return false;
+          }
+          return true;
+        }
+        BigInteger.prototype.isPrime = function(strict) {
+          var isPrime = isBasicPrime(this);
+          if (isPrime !== undefined2) return isPrime;
+          var n = this.abs();
+          var bits = n.bitLength();
+          if (bits <= 64)
+            return millerRabinTest(n, [2, 325, 9375, 28178, 450775, 9780504, 1795265022]);
+          var logN = Math.log(2) * bits;
+          var t = Math.ceil(strict === true ? 2 * Math.pow(logN, 2) : logN);
+          for (var a = [], i2 = 0; i2 < t; i2++) {
+            a.push(bigInt(i2 + 2));
+          }
+          return millerRabinTest(n, a);
+        };
+        SmallInteger.prototype.isPrime = BigInteger.prototype.isPrime;
+        BigInteger.prototype.isProbablePrime = function(iterations) {
+          var isPrime = isBasicPrime(this);
+          if (isPrime !== undefined2) return isPrime;
+          var n = this.abs();
+          var t = iterations === undefined2 ? 5 : iterations;
+          for (var a = [], i2 = 0; i2 < t; i2++) {
+            a.push(bigInt.randBetween(2, n.minus(2)));
+          }
+          return millerRabinTest(n, a);
+        };
+        SmallInteger.prototype.isProbablePrime = BigInteger.prototype.isProbablePrime;
+        BigInteger.prototype.modInv = function(n) {
+          var t = bigInt.zero, newT = bigInt.one, r = parseValue(n), newR = this.abs(), q, lastT, lastR;
+          while (!newR.equals(bigInt.zero)) {
+            q = r.divide(newR);
+            lastT = t;
+            lastR = r;
+            t = newT;
+            r = newR;
+            newT = lastT.subtract(q.multiply(newT));
+            newR = lastR.subtract(q.multiply(newR));
+          }
+          if (!r.equals(1)) throw new Error(this.toString() + " and " + n.toString() + " are not co-prime");
+          if (t.compare(0) === -1) {
+            t = t.add(n);
+          }
+          if (this.isNegative()) {
+            return t.negate();
+          }
+          return t;
+        };
+        SmallInteger.prototype.modInv = BigInteger.prototype.modInv;
+        BigInteger.prototype.next = function() {
+          var value = this.value;
+          if (this.sign) {
+            return subtractSmall(value, 1, this.sign);
+          }
+          return new BigInteger(addSmall(value, 1), this.sign);
+        };
+        SmallInteger.prototype.next = function() {
+          var value = this.value;
+          if (value + 1 < MAX_INT) return new SmallInteger(value + 1);
+          return new BigInteger(MAX_INT_ARR, false);
+        };
+        BigInteger.prototype.prev = function() {
+          var value = this.value;
+          if (this.sign) {
+            return new BigInteger(addSmall(value, 1), true);
+          }
+          return subtractSmall(value, 1, this.sign);
+        };
+        SmallInteger.prototype.prev = function() {
+          var value = this.value;
+          if (value - 1 > -MAX_INT) return new SmallInteger(value - 1);
+          return new BigInteger(MAX_INT_ARR, true);
+        };
+        var powersOfTwo = [1];
+        while (2 * powersOfTwo[powersOfTwo.length - 1] <= BASE) powersOfTwo.push(2 * powersOfTwo[powersOfTwo.length - 1]);
+        var powers2Length = powersOfTwo.length, highestPower2 = powersOfTwo[powers2Length - 1];
+        function shift_isSmall(n) {
+          return (typeof n === "number" || typeof n === "string") && +Math.abs(n) <= BASE || n instanceof BigInteger && n.value.length <= 1;
+        }
+        BigInteger.prototype.shiftLeft = function(n) {
+          if (!shift_isSmall(n)) {
+            throw new Error(String(n) + " is too large for shifting.");
+          }
+          n = +n;
+          if (n < 0) return this.shiftRight(-n);
+          var result = this;
+          if (result.isZero()) return result;
+          while (n >= powers2Length) {
+            result = result.multiply(highestPower2);
+            n -= powers2Length - 1;
+          }
+          return result.multiply(powersOfTwo[n]);
+        };
+        SmallInteger.prototype.shiftLeft = BigInteger.prototype.shiftLeft;
+        BigInteger.prototype.shiftRight = function(n) {
+          var remQuo;
+          if (!shift_isSmall(n)) {
+            throw new Error(String(n) + " is too large for shifting.");
+          }
+          n = +n;
+          if (n < 0) return this.shiftLeft(-n);
+          var result = this;
+          while (n >= powers2Length) {
+            if (result.isZero() || result.isNegative() && result.isUnit()) return result;
+            remQuo = divModAny(result, highestPower2);
+            result = remQuo[1].isNegative() ? remQuo[0].prev() : remQuo[0];
+            n -= powers2Length - 1;
+          }
+          remQuo = divModAny(result, powersOfTwo[n]);
+          return remQuo[1].isNegative() ? remQuo[0].prev() : remQuo[0];
+        };
+        SmallInteger.prototype.shiftRight = BigInteger.prototype.shiftRight;
+        function bitwise(x, y, fn) {
+          y = parseValue(y);
+          var xSign = x.isNegative(), ySign = y.isNegative();
+          var xRem = xSign ? x.not() : x, yRem = ySign ? y.not() : y;
+          var xDigit = 0, yDigit = 0;
+          var xDivMod = null, yDivMod = null;
+          var result = [];
+          while (!xRem.isZero() || !yRem.isZero()) {
+            xDivMod = divModAny(xRem, highestPower2);
+            xDigit = xDivMod[1].toJSNumber();
+            if (xSign) {
+              xDigit = highestPower2 - 1 - xDigit;
+            }
+            yDivMod = divModAny(yRem, highestPower2);
+            yDigit = yDivMod[1].toJSNumber();
+            if (ySign) {
+              yDigit = highestPower2 - 1 - yDigit;
+            }
+            xRem = xDivMod[0];
+            yRem = yDivMod[0];
+            result.push(fn(xDigit, yDigit));
+          }
+          var sum = fn(xSign ? 1 : 0, ySign ? 1 : 0) !== 0 ? bigInt(-1) : bigInt(0);
+          for (var i2 = result.length - 1; i2 >= 0; i2 -= 1) {
+            sum = sum.multiply(highestPower2).add(bigInt(result[i2]));
+          }
+          return sum;
+        }
+        BigInteger.prototype.not = function() {
+          return this.negate().prev();
+        };
+        SmallInteger.prototype.not = BigInteger.prototype.not;
+        BigInteger.prototype.and = function(n) {
+          return bitwise(this, n, function(a, b) {
+            return a & b;
+          });
+        };
+        SmallInteger.prototype.and = BigInteger.prototype.and;
+        BigInteger.prototype.or = function(n) {
+          return bitwise(this, n, function(a, b) {
+            return a | b;
+          });
+        };
+        SmallInteger.prototype.or = BigInteger.prototype.or;
+        BigInteger.prototype.xor = function(n) {
+          return bitwise(this, n, function(a, b) {
+            return a ^ b;
+          });
+        };
+        SmallInteger.prototype.xor = BigInteger.prototype.xor;
+        var LOBMASK_I = 1 << 30, LOBMASK_BI = (BASE & -BASE) * (BASE & -BASE) | LOBMASK_I;
+        function roughLOB(n) {
+          var v = n.value, x = typeof v === "number" ? v | LOBMASK_I : v[0] + v[1] * BASE | LOBMASK_BI;
+          return x & -x;
+        }
+        function integerLogarithm(value, base) {
+          if (base.compareTo(value) <= 0) {
+            var tmp = integerLogarithm(value, base.square(base));
+            var p = tmp.p;
+            var e = tmp.e;
+            var t = p.multiply(base);
+            return t.compareTo(value) <= 0 ? { p: t, e: e * 2 + 1 } : { p, e: e * 2 };
+          }
+          return { p: bigInt(1), e: 0 };
+        }
+        BigInteger.prototype.bitLength = function() {
+          var n = this;
+          if (n.compareTo(bigInt(0)) < 0) {
+            n = n.negate().subtract(bigInt(1));
+          }
+          if (n.compareTo(bigInt(0)) === 0) {
+            return bigInt(0);
+          }
+          return bigInt(integerLogarithm(n, bigInt(2)).e).add(bigInt(1));
+        };
+        SmallInteger.prototype.bitLength = BigInteger.prototype.bitLength;
+        function max(a, b) {
+          a = parseValue(a);
+          b = parseValue(b);
+          return a.greater(b) ? a : b;
+        }
+        function min(a, b) {
+          a = parseValue(a);
+          b = parseValue(b);
+          return a.lesser(b) ? a : b;
+        }
+        function gcd(a, b) {
+          a = parseValue(a).abs();
+          b = parseValue(b).abs();
+          if (a.equals(b)) return a;
+          if (a.isZero()) return b;
+          if (b.isZero()) return a;
+          var c = Integer[1], d, t;
+          while (a.isEven() && b.isEven()) {
+            d = Math.min(roughLOB(a), roughLOB(b));
+            a = a.divide(d);
+            b = b.divide(d);
+            c = c.multiply(d);
+          }
+          while (a.isEven()) {
+            a = a.divide(roughLOB(a));
+          }
+          do {
+            while (b.isEven()) {
+              b = b.divide(roughLOB(b));
+            }
+            if (a.greater(b)) {
+              t = b;
+              b = a;
+              a = t;
+            }
+            b = b.subtract(a);
+          } while (!b.isZero());
+          return c.isUnit() ? a : a.multiply(c);
+        }
+        function lcm(a, b) {
+          a = parseValue(a).abs();
+          b = parseValue(b).abs();
+          return a.divide(gcd(a, b)).multiply(b);
+        }
+        function randBetween(a, b) {
+          a = parseValue(a);
+          b = parseValue(b);
+          var low = min(a, b), high = max(a, b);
+          var range = high.subtract(low).add(1);
+          if (range.isSmall) return low.add(Math.floor(Math.random() * range));
+          var length = range.value.length - 1;
+          var result = [], restricted = true;
+          for (var i2 = length; i2 >= 0; i2--) {
+            var top = restricted ? range.value[i2] : BASE;
+            var digit = truncate(Math.random() * top);
+            result.unshift(digit);
+            if (digit < top) restricted = false;
+          }
+          result = arrayToSmall(result);
+          return low.add(typeof result === "number" ? new SmallInteger(result) : new BigInteger(result, false));
+        }
+        var parseBase = function(text, base) {
+          var length = text.length;
+          var i2;
+          var absBase = Math.abs(base);
+          for (var i2 = 0; i2 < length; i2++) {
+            var c = text[i2].toLowerCase();
+            if (c === "-") continue;
+            if (/[a-z0-9]/.test(c)) {
+              if (/[0-9]/.test(c) && +c >= absBase) {
+                if (c === "1" && absBase === 1) continue;
+                throw new Error(c + " is not a valid digit in base " + base + ".");
+              } else if (c.charCodeAt(0) - 87 >= absBase) {
+                throw new Error(c + " is not a valid digit in base " + base + ".");
+              }
+            }
+          }
+          if (2 <= base && base <= 36) {
+            if (length <= LOG_MAX_INT / Math.log(base)) {
+              var result = parseInt(text, base);
+              if (isNaN(result)) {
+                throw new Error(c + " is not a valid digit in base " + base + ".");
+              }
+              return new SmallInteger(parseInt(text, base));
+            }
+          }
+          base = parseValue(base);
+          var digits = [];
+          var isNegative = text[0] === "-";
+          for (i2 = isNegative ? 1 : 0; i2 < text.length; i2++) {
+            var c = text[i2].toLowerCase(), charCode = c.charCodeAt(0);
+            if (48 <= charCode && charCode <= 57) digits.push(parseValue(c));
+            else if (97 <= charCode && charCode <= 122) digits.push(parseValue(c.charCodeAt(0) - 87));
+            else if (c === "<") {
+              var start = i2;
+              do {
+                i2++;
+              } while (text[i2] !== ">");
+              digits.push(parseValue(text.slice(start + 1, i2)));
+            } else throw new Error(c + " is not a valid character");
+          }
+          return parseBaseFromArray(digits, base, isNegative);
+        };
+        function parseBaseFromArray(digits, base, isNegative) {
+          var val = Integer[0], pow = Integer[1], i2;
+          for (i2 = digits.length - 1; i2 >= 0; i2--) {
+            val = val.add(digits[i2].times(pow));
+            pow = pow.times(base);
+          }
+          return isNegative ? val.negate() : val;
+        }
+        function stringify(digit) {
+          if (digit <= 35) {
+            return "0123456789abcdefghijklmnopqrstuvwxyz".charAt(digit);
+          }
+          return "<" + digit + ">";
+        }
+        function toBase(n, base) {
+          base = bigInt(base);
+          if (base.isZero()) {
+            if (n.isZero()) return { value: [0], isNegative: false };
+            throw new Error("Cannot convert nonzero numbers to base 0.");
+          }
+          if (base.equals(-1)) {
+            if (n.isZero()) return { value: [0], isNegative: false };
+            if (n.isNegative())
+              return {
+                value: [].concat.apply(
+                  [],
+                  Array.apply(null, Array(-n)).map(Array.prototype.valueOf, [1, 0])
+                ),
+                isNegative: false
+              };
+            var arr = Array.apply(null, Array(+n - 1)).map(Array.prototype.valueOf, [0, 1]);
+            arr.unshift([1]);
+            return {
+              value: [].concat.apply([], arr),
+              isNegative: false
+            };
+          }
+          var neg = false;
+          if (n.isNegative() && base.isPositive()) {
+            neg = true;
+            n = n.abs();
+          }
+          if (base.equals(1)) {
+            if (n.isZero()) return { value: [0], isNegative: false };
+            return {
+              value: Array.apply(null, Array(+n)).map(Number.prototype.valueOf, 1),
+              isNegative: neg
+            };
+          }
+          var out = [];
+          var left = n, divmod;
+          while (left.isNegative() || left.compareAbs(base) >= 0) {
+            divmod = left.divmod(base);
+            left = divmod.quotient;
+            var digit = divmod.remainder;
+            if (digit.isNegative()) {
+              digit = base.minus(digit).abs();
+              left = left.next();
+            }
+            out.push(digit.toJSNumber());
+          }
+          out.push(left.toJSNumber());
+          return { value: out.reverse(), isNegative: neg };
+        }
+        function toBaseString(n, base) {
+          var arr = toBase(n, base);
+          return (arr.isNegative ? "-" : "") + arr.value.map(stringify).join("");
+        }
+        BigInteger.prototype.toArray = function(radix) {
+          return toBase(this, radix);
+        };
+        SmallInteger.prototype.toArray = function(radix) {
+          return toBase(this, radix);
+        };
+        BigInteger.prototype.toString = function(radix) {
+          if (radix === undefined2) radix = 10;
+          if (radix !== 10) return toBaseString(this, radix);
+          var v = this.value, l = v.length, str = String(v[--l]), zeros = "0000000", digit;
+          while (--l >= 0) {
+            digit = String(v[l]);
+            str += zeros.slice(digit.length) + digit;
+          }
+          var sign = this.sign ? "-" : "";
+          return sign + str;
+        };
+        SmallInteger.prototype.toString = function(radix) {
+          if (radix === undefined2) radix = 10;
+          if (radix != 10) return toBaseString(this, radix);
+          return String(this.value);
+        };
+        BigInteger.prototype.toJSON = SmallInteger.prototype.toJSON = function() {
+          return this.toString();
+        };
+        BigInteger.prototype.valueOf = function() {
+          return parseInt(this.toString(), 10);
+        };
+        BigInteger.prototype.toJSNumber = BigInteger.prototype.valueOf;
+        SmallInteger.prototype.valueOf = function() {
+          return this.value;
+        };
+        SmallInteger.prototype.toJSNumber = SmallInteger.prototype.valueOf;
+        function parseStringValue(v) {
+          if (isPrecise(+v)) {
+            var x = +v;
+            if (x === truncate(x))
+              return new SmallInteger(x);
+            throw new Error("Invalid integer: " + v);
+          }
+          var sign = v[0] === "-";
+          if (sign) v = v.slice(1);
+          var split2 = v.split(/e/i);
+          if (split2.length > 2) throw new Error("Invalid integer: " + split2.join("e"));
+          if (split2.length === 2) {
+            var exp = split2[1];
+            if (exp[0] === "+") exp = exp.slice(1);
+            exp = +exp;
+            if (exp !== truncate(exp) || !isPrecise(exp)) throw new Error("Invalid integer: " + exp + " is not a valid exponent.");
+            var text = split2[0];
+            var decimalPlace = text.indexOf(".");
+            if (decimalPlace >= 0) {
+              exp -= text.length - decimalPlace - 1;
+              text = text.slice(0, decimalPlace) + text.slice(decimalPlace + 1);
+            }
+            if (exp < 0) throw new Error("Cannot include negative exponent part for integers");
+            text += new Array(exp + 1).join("0");
+            v = text;
+          }
+          var isValid = /^([0-9][0-9]*)$/.test(v);
+          if (!isValid) throw new Error("Invalid integer: " + v);
+          var r = [], max2 = v.length, l = LOG_BASE, min2 = max2 - l;
+          while (max2 > 0) {
+            r.push(+v.slice(min2, max2));
+            min2 -= l;
+            if (min2 < 0) min2 = 0;
+            max2 -= l;
+          }
+          trim(r);
+          return new BigInteger(r, sign);
+        }
+        function parseNumberValue(v) {
+          if (isPrecise(v)) {
+            if (v !== truncate(v)) throw new Error(v + " is not an integer.");
+            return new SmallInteger(v);
+          }
+          return parseStringValue(v.toString());
+        }
+        function parseValue(v) {
+          if (typeof v === "number") {
+            return parseNumberValue(v);
+          }
+          if (typeof v === "string") {
+            return parseStringValue(v);
+          }
+          return v;
+        }
+        for (var i = 0; i < 1e3; i++) {
+          Integer[i] = new SmallInteger(i);
+          if (i > 0) Integer[-i] = new SmallInteger(-i);
+        }
+        Integer.one = Integer[1];
+        Integer.zero = Integer[0];
+        Integer.minusOne = Integer[-1];
+        Integer.max = max;
+        Integer.min = min;
+        Integer.gcd = gcd;
+        Integer.lcm = lcm;
+        Integer.isInstance = function(x) {
+          return x instanceof BigInteger || x instanceof SmallInteger;
+        };
+        Integer.randBetween = randBetween;
+        Integer.fromArray = function(digits, base, isNegative) {
+          return parseBaseFromArray(digits.map(parseValue), parseValue(base || 10), isNegative);
+        };
+        return Integer;
+      })();
+      if (typeof module !== "undefined" && module.hasOwnProperty("exports")) {
+        module.exports = bigInt;
+      }
+      if (typeof define === "function" && define.amd) {
+        define("big-integer", [], function() {
+          return bigInt;
+        });
+      }
+    }
+  });
+
+  // node_modules/cashaddrjs/src/convertBits.js
+  var require_convertBits = __commonJS({
+    "node_modules/cashaddrjs/src/convertBits.js"(exports, module) {
+      "use strict";
+      var validate = require_validation().validate;
+      module.exports = function(data, from, to, strictMode) {
+        var length = strictMode ? Math.floor(data.length * from / to) : Math.ceil(data.length * from / to);
+        var mask = (1 << to) - 1;
+        var result = new Uint8Array(length);
+        var index = 0;
+        var accumulator = 0;
+        var bits = 0;
+        for (var i = 0; i < data.length; ++i) {
+          var value = data[i];
+          validate(0 <= value && value >> from === 0, "Invalid value: " + value + ".");
+          accumulator = accumulator << from | value;
+          bits += from;
+          while (bits >= to) {
+            bits -= to;
+            result[index] = accumulator >> bits & mask;
+            ++index;
+          }
+        }
+        if (!strictMode) {
+          if (bits > 0) {
+            result[index] = accumulator << to - bits & mask;
+            ++index;
+          }
+        } else {
+          validate(
+            bits < from && (accumulator << to - bits & mask) === 0,
+            "Input cannot be converted to " + to + " bits without padding, but strict mode was used."
+          );
+        }
+        return result;
+      };
+    }
+  });
+
+  // node_modules/cashaddrjs/src/cashaddr.js
+  var require_cashaddr = __commonJS({
+    "node_modules/cashaddrjs/src/cashaddr.js"(exports, module) {
+      "use strict";
+      var base32 = require_base32();
+      var bigInt = require_BigInteger();
+      var convertBits = require_convertBits();
+      var validation = require_validation();
+      var validate = validation.validate;
+      function encode(prefix, type, hash) {
+        validate(typeof prefix === "string" && isValidPrefix(prefix), "Invalid prefix: " + prefix + ".");
+        validate(typeof type === "string", "Invalid type: " + type + ".");
+        validate(hash instanceof Uint8Array, "Invalid hash: " + hash + ".");
+        var prefixData = concat(prefixToUint5Array(prefix), new Uint8Array(1));
+        var versionByte = getTypeBits(type) + getHashSizeBits(hash);
+        var payloadData = toUint5Array(concat(new Uint8Array([versionByte]), hash));
+        var checksumData = concat(concat(prefixData, payloadData), new Uint8Array(8));
+        var payload = concat(payloadData, checksumToUint5Array(polymod(checksumData)));
+        return prefix + ":" + base32.encode(payload);
+      }
+      function decode(address) {
+        validate(typeof address === "string" && hasSingleCase(address), "Invalid address: " + address + ".");
+        var pieces = address.toLowerCase().split(":");
+        validate(pieces.length === 2, "Missing prefix: " + address + ".");
+        var prefix = pieces[0];
+        var payload = base32.decode(pieces[1]);
+        validate(validChecksum(prefix, payload), "Invalid checksum: " + address + ".");
+        var payloadData = fromUint5Array(payload.subarray(0, -8));
+        var versionByte = payloadData[0];
+        var hash = payloadData.subarray(1);
+        validate(getHashSize(versionByte) === hash.length * 8, "Invalid hash size: " + address + ".");
+        var type = getType(versionByte);
+        return {
+          prefix,
+          type,
+          hash
+        };
+      }
+      var ValidationError = validation.ValidationError;
+      var VALID_PREFIXES = ["bitcoincash", "bchtest", "bchreg"];
+      function isValidPrefix(prefix) {
+        return hasSingleCase(prefix) && VALID_PREFIXES.indexOf(prefix.toLowerCase()) !== -1;
+      }
+      function prefixToUint5Array(prefix) {
+        var result = new Uint8Array(prefix.length);
+        for (var i = 0; i < prefix.length; ++i) {
+          result[i] = prefix[i].charCodeAt(0) & 31;
+        }
+        return result;
+      }
+      function checksumToUint5Array(checksum) {
+        var result = new Uint8Array(8);
+        for (var i = 0; i < 8; ++i) {
+          result[7 - i] = checksum.and(31).toJSNumber();
+          checksum = checksum.shiftRight(5);
+        }
+        return result;
+      }
+      function getTypeBits(type) {
+        switch (type) {
+          case "P2PKH":
+            return 0;
+          case "P2SH":
+            return 8;
+          default:
+            throw new ValidationError("Invalid type: " + type + ".");
+        }
+      }
+      function getType(versionByte) {
+        switch (versionByte & 120) {
+          case 0:
+            return "P2PKH";
+          case 8:
+            return "P2SH";
+          default:
+            throw new ValidationError("Invalid address type in version byte: " + versionByte + ".");
+        }
+      }
+      function getHashSizeBits(hash) {
+        switch (hash.length * 8) {
+          case 160:
+            return 0;
+          case 192:
+            return 1;
+          case 224:
+            return 2;
+          case 256:
+            return 3;
+          case 320:
+            return 4;
+          case 384:
+            return 5;
+          case 448:
+            return 6;
+          case 512:
+            return 7;
+          default:
+            throw new ValidationError("Invalid hash size: " + hash.length + ".");
+        }
+      }
+      function getHashSize(versionByte) {
+        switch (versionByte & 7) {
+          case 0:
+            return 160;
+          case 1:
+            return 192;
+          case 2:
+            return 224;
+          case 3:
+            return 256;
+          case 4:
+            return 320;
+          case 5:
+            return 384;
+          case 6:
+            return 448;
+          case 7:
+            return 512;
+        }
+      }
+      function toUint5Array(data) {
+        return convertBits(data, 8, 5);
+      }
+      function fromUint5Array(data) {
+        return convertBits(data, 5, 8, true);
+      }
+      function concat(a, b) {
+        var ab = new Uint8Array(a.length + b.length);
+        ab.set(a);
+        ab.set(b, a.length);
+        return ab;
+      }
+      function polymod(data) {
+        var GENERATOR = [656907472481, 522768456162, 1044723512260, 748107326120, 130178868336];
+        var checksum = bigInt(1);
+        for (var i = 0; i < data.length; ++i) {
+          var value = data[i];
+          var topBits = checksum.shiftRight(35);
+          checksum = checksum.and(34359738367).shiftLeft(5).xor(value);
+          for (var j = 0; j < GENERATOR.length; ++j) {
+            if (topBits.shiftRight(j).and(1).equals(1)) {
+              checksum = checksum.xor(GENERATOR[j]);
+            }
+          }
+        }
+        return checksum.xor(1);
+      }
+      function validChecksum(prefix, payload) {
+        var prefixData = concat(prefixToUint5Array(prefix), new Uint8Array(1));
+        var checksumData = concat(prefixData, payload);
+        return polymod(checksumData).equals(0);
+      }
+      function hasSingleCase(string) {
+        return string === string.toLowerCase() || string === string.toUpperCase();
+      }
+      module.exports = {
+        encode,
+        decode,
+        ValidationError
+      };
+    }
+  });
+
   // src/js/core/wallet-core.ts
   var wallet_core_exports = {};
   __export(wallet_core_exports, {
@@ -2767,8 +4199,352 @@ var WalletCore = (() => {
     /* @__PURE__ */ oidNist(1)
   );
 
+  // node_modules/@scure/base/index.js
+  var freeze = (fn) => Object.freeze(fn());
+  function isBytes2(a) {
+    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
+  }
+  function abytes2(b) {
+    if (!isBytes2(b))
+      throw new TypeError("Uint8Array expected");
+  }
+  function isArrayOf(isString, arr) {
+    if (!Array.isArray(arr))
+      return false;
+    if (arr.length === 0)
+      return true;
+    if (isString) {
+      return arr.every((item) => typeof item === "string");
+    } else {
+      return arr.every((item) => Number.isSafeInteger(item));
+    }
+  }
+  function afn(input) {
+    if (typeof input !== "function")
+      throw new TypeError("function expected");
+    return true;
+  }
+  function astr(label, input) {
+    if (typeof input !== "string")
+      throw new TypeError(`${label}: string expected`);
+    return true;
+  }
+  function anumber2(n, title = "number") {
+    if (typeof n !== "number")
+      throw new TypeError(`${title}: expected number, got ${typeof n}`);
+    if (!Number.isSafeInteger(n))
+      throw new RangeError(`${title}: expected safe integer, got ${n}`);
+  }
+  function anumArr(label, input) {
+    if (!isArrayOf(false, input))
+      throw new TypeError(`${label}: array of numbers expected`);
+  }
+  var powers = /* @__PURE__ */ (() => {
+    let res = [];
+    for (let i = 0; i < 40; i++)
+      res.push(2 ** i);
+    return res;
+  })();
+  function u8ToNumArr(u8, len = u8.length) {
+    const res = new Array(len);
+    for (let i = 0; i < len; i++)
+      res[i] = u8[i];
+    return res;
+  }
+  var asciiDecoder = /* @__PURE__ */ (() => {
+    try {
+      const decoder = new TextDecoder();
+      return decoder.decode(Uint8Array.of(65, 48, 43, 127)) === "A0+\x7F" ? decoder : void 0;
+    } catch (e) {
+      return void 0;
+    }
+  })();
+  var B2S_CHUNK = 8192;
+  function charcodesToString(codes) {
+    const len = codes.length;
+    if (asciiDecoder !== void 0 && len >= 12)
+      return asciiDecoder.decode(codes);
+    if (len <= B2S_CHUNK)
+      return String.fromCharCode.apply(null, codes);
+    let res = "";
+    for (let i = 0; i < len; i += B2S_CHUNK)
+      res += String.fromCharCode.apply(null, codes.subarray(i, i + B2S_CHUNK));
+    return res;
+  }
+  function radix2(bits) {
+    anumber2(bits);
+    if (bits <= 0 || bits > 8)
+      throw new RangeError("radix2: bits should be in (0..8]");
+    const mask = powers[bits] - 1;
+    return {
+      encode: (bytes) => {
+        abytes2(bytes);
+        const len = bytes.length;
+        const res = new Uint8Array(Math.ceil(len * 8 / bits));
+        let carry = 0;
+        let pos = 0;
+        let j = 0;
+        for (let i = 0; i < len; ) {
+          if (i + 2 < len) {
+            carry = carry << 24 | bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+            pos += 24;
+            i += 3;
+          } else {
+            carry = (carry << 8 | bytes[i]) & 65535;
+            pos += 8;
+            i++;
+          }
+          for (; ; ) {
+            pos -= bits;
+            res[j++] = carry >> pos & mask;
+            if (pos < bits)
+              break;
+          }
+        }
+        if (pos > 0)
+          res[j] = carry << bits - pos & mask;
+        return res;
+      },
+      decode: (digits) => {
+        const len = digits.length;
+        const res = new Uint8Array(Math.floor(len * bits / 8));
+        let carry = 0;
+        let pos = 0;
+        let j = 0;
+        for (let i = 0; i < len; i++) {
+          carry = (carry << bits | digits[i]) & 65535;
+          pos += bits;
+          for (; pos >= 8; pos -= 8)
+            res[j++] = carry >> pos - 8 & 255;
+        }
+        carry = carry << 8 - pos & 255;
+        if (pos >= bits)
+          throw new Error("Excess padding");
+        if (carry > 0)
+          throw new Error(`Non-zero padding: ${carry}`);
+        return res;
+      }
+    };
+  }
+  function alphabet(letters, aliases) {
+    const len = letters.length;
+    if (len > 128)
+      throw new Error("alphabet: max 128 letters");
+    const encTable = new Uint8Array(len);
+    const decTable = new Int8Array(128).fill(-1);
+    for (let i = 0; i < len; i++) {
+      const code = letters.charCodeAt(i);
+      if (letters.codePointAt(i) !== code || code > 127)
+        throw new Error("alphabet: single-char ASCII letters only");
+      encTable[i] = code;
+      decTable[code] = i;
+    }
+    if (aliases !== void 0) {
+      for (const alias of Object.keys(aliases)) {
+        const code = alias.charCodeAt(0);
+        const target = decTable[aliases[alias].charCodeAt(0)];
+        if (alias.length !== 1 || code > 127 || target === void 0 || target === -1)
+          throw new Error(`alphabet: invalid alias ${alias}`);
+        decTable[code] = target;
+      }
+    }
+    return {
+      encode: (digits) => {
+        const codes = new Uint8Array(digits.length);
+        for (let i = 0; i < digits.length; i++) {
+          const d = digits[i];
+          const code = encTable[d];
+          if (code === void 0)
+            throw new Error(`alphabet.encode: invalid digit ${d}`);
+          codes[i] = code;
+        }
+        return charcodesToString(codes);
+      },
+      decode: (input) => {
+        astr("decode", input);
+        const slen = input.length;
+        const digits = new Uint8Array(slen);
+        for (let i = 0; i < slen; i++) {
+          const code = input.charCodeAt(i);
+          const digit = code < 128 ? decTable[code] : -1;
+          if (digit === -1)
+            throw new Error(`Unknown letter "${input[i]}". Allowed: ${letters}`);
+          digits[i] = digit;
+        }
+        return digits;
+      }
+    };
+  }
+  function unsafeWrapper(fn) {
+    afn(fn);
+    return function(...args) {
+      try {
+        return fn.apply(null, args);
+      } catch (e) {
+      }
+    };
+  }
+  var BECH_ALPHABET = /* @__PURE__ */ alphabet("qpzry9x8gf2tvdw0s3jn54khce6mua7l");
+  var BECH_UPPERCASE_PRINTABLE = /^[\x21-\x60\x7b-\x7e]+$/;
+  function assertBech32Printable(label, value) {
+    for (let i = 0; i < value.length; i++) {
+      const c = value.charCodeAt(i);
+      if (c < 33 || c > 126)
+        throw new Error(`${label}: printable ASCII expected`);
+    }
+  }
+  function wordsToU8(words) {
+    const len = words.length;
+    const res = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      const w = words[i];
+      if (w < 0 || w >= 32)
+        throw new Error(`alphabet.encode: invalid digit ${w}`);
+      res[i] = w;
+    }
+    return res;
+  }
+  var POLYMOD_GENERATORS = [996825010, 642813549, 513874426, 1027748829, 705979059];
+  function bech32Polymod(pre) {
+    const b = pre >> 25;
+    let chk = (pre & 33554431) << 5;
+    for (let i = 0; i < POLYMOD_GENERATORS.length; i++) {
+      if ((b >> i & 1) === 1)
+        chk ^= POLYMOD_GENERATORS[i];
+    }
+    return chk;
+  }
+  function bechChecksum(prefix, words, encodingConst = 1) {
+    const len = prefix.length;
+    let chk = 1;
+    for (let i = 0; i < len; i++) {
+      const c = prefix.charCodeAt(i);
+      if (c < 33 || c > 126)
+        throw new Error(`Invalid prefix (${prefix})`);
+      chk = bech32Polymod(chk) ^ c >> 5;
+    }
+    chk = bech32Polymod(chk);
+    for (let i = 0; i < len; i++)
+      chk = bech32Polymod(chk) ^ prefix.charCodeAt(i) & 31;
+    for (let v of words)
+      chk = bech32Polymod(chk) ^ v;
+    for (let i = 0; i < 6; i++)
+      chk = bech32Polymod(chk);
+    chk ^= encodingConst;
+    const sum = new Uint8Array(6);
+    for (let i = 0; i < 6; i++)
+      sum[i] = chk >>> 5 * (5 - i) & 31;
+    return BECH_ALPHABET.encode(sum);
+  }
+  function genBech32(encoding) {
+    const ENCODING_CONST = encoding === "bech32" ? 1 : 734539939;
+    const _words = radix2(5);
+    const toWords = (from) => {
+      abytes2(from);
+      const len = from.length;
+      const res = new Array(Math.ceil(len * 8 / 5));
+      let carry = 0;
+      let pos = 0;
+      let j = 0;
+      for (let i = 0; i < len; i++) {
+        carry = carry << 8 | from[i];
+        pos += 8;
+        for (; pos >= 5; pos -= 5)
+          res[j++] = carry >> pos - 5 & 31;
+      }
+      if (pos > 0)
+        res[j] = carry << 5 - pos & 31;
+      return res;
+    };
+    const fromWords = (to) => {
+      anumArr("radix2.decode", to);
+      const len = to.length;
+      const digits = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        const w = to[i];
+        if (w < 0 || w >= 32)
+          throw new Error(`convertRadix2: invalid word=${w}`);
+        digits[i] = w;
+      }
+      return _words.decode(digits);
+    };
+    const fromWordsUnsafe = unsafeWrapper(fromWords);
+    function encode(prefix, words, limit = 90) {
+      astr("bech32.encode prefix", prefix);
+      if (limit !== false)
+        anumber2(limit, "limit");
+      if (isBytes2(words))
+        words = u8ToNumArr(words);
+      anumArr("bech32.encode", words);
+      const plen = prefix.length;
+      if (plen === 0)
+        throw new TypeError(`Invalid prefix length ${plen}`);
+      const actualLength = plen + 7 + words.length;
+      if (limit !== false && actualLength > limit)
+        throw new TypeError(`Length ${actualLength} exceeds limit ${limit}`);
+      assertBech32Printable("bech32.encode prefix", prefix);
+      const lowered = prefix.toLowerCase();
+      const sum = bechChecksum(lowered, words, ENCODING_CONST);
+      return `${lowered}1${BECH_ALPHABET.encode(wordsToU8(words))}${sum}`;
+    }
+    function decode(str, limit = 90) {
+      astr("bech32.decode input", str);
+      if (limit !== false)
+        anumber2(limit, "limit");
+      const slen = str.length;
+      if (slen < 8 || limit !== false && slen > limit)
+        throw new TypeError(`invalid string length ${slen}, expected (8..${limit})`);
+      const lowered = str.toLowerCase();
+      if (str !== lowered) {
+        if (!BECH_UPPERCASE_PRINTABLE.test(str)) {
+          assertBech32Printable("bech32.decode input", str);
+          throw new Error(`mixed-case string not allowed`);
+        }
+      }
+      const sepIndex = lowered.lastIndexOf("1");
+      if (sepIndex === 0 || sepIndex === -1)
+        throw new Error(`invalid separator "1"`);
+      const prefix = lowered.slice(0, sepIndex);
+      const data = lowered.slice(sepIndex + 1);
+      if (data.length < 6)
+        throw new Error("invalid data length");
+      const digits = BECH_ALPHABET.decode(data);
+      const words = u8ToNumArr(digits, digits.length - 6);
+      const sum = bechChecksum(prefix, words, ENCODING_CONST);
+      if (!data.endsWith(sum))
+        throw new Error(`Invalid checksum in ${str}`);
+      return { prefix, words };
+    }
+    const decodeUnsafe = unsafeWrapper(decode);
+    function decodeToBytes(str, limit = 90) {
+      const { prefix, words } = decode(str, limit);
+      return {
+        prefix,
+        words,
+        bytes: fromWords(words)
+      };
+    }
+    function encodeFromBytes(prefix, bytes) {
+      return encode(prefix, toWords(bytes));
+    }
+    return {
+      encode,
+      decode,
+      encodeFromBytes,
+      decodeToBytes,
+      decodeUnsafe,
+      fromWords,
+      fromWordsUnsafe,
+      toWords
+    };
+  }
+  var bech32 = /* @__PURE__ */ freeze(() => genBech32("bech32"));
+  var bech32m = /* @__PURE__ */ freeze(() => genBech32("bech32m"));
+
   // src/js/core/address-checksum.ts
+  var import_cashaddrjs = __toESM(require_cashaddr(), 1);
   var B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  var B58XRP = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
   function bytesToHex(bytes) {
     let out = "";
     for (const b of bytes) out += b.toString(16).padStart(2, "0");
@@ -2779,16 +4555,18 @@ var WalletCore = (() => {
     for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
     return out;
   }
-  function base58Decode(s) {
+  function base58Decode(s, alphabet2 = B58) {
     let n = 0n;
     for (const ch of s) {
-      const i = B58.indexOf(ch);
+      const i = alphabet2.indexOf(ch);
       if (i < 0) throw new Error("base58 inv\xE1lido");
       n = n * 58n + BigInt(i);
     }
     let hex = n.toString(16);
     if (hex.length % 2) hex = "0" + hex;
-    const zeros = s.length - s.replace(/^1+/, "").length;
+    const zero = alphabet2[0];
+    let zeros = 0;
+    while (zeros < s.length && s[zeros] === zero) zeros++;
     const body = hexToBytes(hex);
     const out = new Uint8Array(zeros + body.length);
     out.set(body, zeros);
@@ -2808,6 +4586,43 @@ var WalletCore = (() => {
       const checksum = raw.slice(-4);
       const expected = sha256(sha256(payload)).slice(0, 4);
       return equalBytes(checksum, expected);
+    } catch {
+      return false;
+    }
+  }
+  function validBech32(address, hrp) {
+    const s = address.toLowerCase();
+    try {
+      return bech32.decode(s, 90).prefix === hrp;
+    } catch {
+    }
+    try {
+      return bech32m.decode(s, 90).prefix === hrp;
+    } catch {
+      return false;
+    }
+  }
+  function validCashAddr(address) {
+    try {
+      import_cashaddrjs.default.decode(address);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function validXrpAddress(address) {
+    try {
+      const raw = base58Decode(address, B58XRP);
+      if (raw.length !== 25) return false;
+      const expected = sha256(sha256(raw.slice(0, 21))).slice(0, 4);
+      return equalBytes(raw.slice(21, 25), expected);
+    } catch {
+      return false;
+    }
+  }
+  function validSolAddressFormat(address) {
+    try {
+      return base58Decode(address).length === 32;
     } catch {
       return false;
     }
@@ -2874,10 +4689,19 @@ var WalletCore = (() => {
     if (!re || !re.test(s)) return false;
     const evm = ["eth", "ethereum", "polygon", "arbitrum", "optimism", "avalanche"];
     if (evm.includes(k)) return validEip55(s);
-    const base58Legacy = ["btc", "bitcoin", "bch", "bitcoin cash", "ltc", "litecoin", "doge", "dogecoin"];
-    const isBech32 = /^(bc1|ltc1)/i.test(s);
-    const isCashAddr = s.startsWith("bitcoincash:");
-    if (base58Legacy.includes(k) && !isBech32 && !isCashAddr) return validBase58Check(s);
+    const lower = s.toLowerCase();
+    if (k === "btc" || k === "bitcoin") {
+      return /^bc1/i.test(s) ? validBech32(s, "bc") : validBase58Check(s);
+    }
+    if (k === "ltc" || k === "litecoin") {
+      return /^ltc1/i.test(s) ? validBech32(s, "ltc") : validBase58Check(s);
+    }
+    if (k === "bch" || k === "bitcoin cash") {
+      return lower.startsWith("bitcoincash:") ? validCashAddr(lower) : validBase58Check(s);
+    }
+    if (k === "doge" || k === "dogecoin") return validBase58Check(s);
+    if (k === "xrp" || k === "xrp ledger") return validXrpAddress(s);
+    if (k === "sol" || k === "solana") return validSolAddressFormat(s);
     return true;
   }
   function isWeakPinValue(pin) {
@@ -2929,4 +4753,20 @@ var WalletCore = (() => {
   }
   return __toCommonJS(wallet_core_exports);
 })();
+/*! Bundled license information:
+
+cashaddrjs/src/validation.js:
+cashaddrjs/src/base32.js:
+cashaddrjs/src/cashaddr.js:
+  (**
+   * @license
+   * https://github.com/ealmansi/cashaddrjs
+   * Copyright (c) 2017-2020 Emilio Almansi
+   * Distributed under the MIT software license, see the accompanying
+   * file LICENSE or http://www.opensource.org/licenses/mit-license.php.
+   *)
+
+@scure/base/index.js:
+  (*! scure-base - MIT License (c) 2022 Paul Miller (paulmillr.com) *)
+*/
 if(typeof module==='object'&&module.exports){module.exports=WalletCore;}
