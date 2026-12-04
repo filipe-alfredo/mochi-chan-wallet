@@ -4,8 +4,9 @@ const path = require('path');
 const { exec } = require('child_process');
 
 const port = Number(process.env.PORT) || 3000;
-const distRoot = path.join(__dirname, 'dist');
-const root = fs.existsSync(path.join(distRoot, 'index.html')) ? distRoot : __dirname;
+const projectRoot = path.resolve(__dirname, '..');
+const distRoot = path.join(projectRoot, 'dist');
+const root = fs.existsSync(path.join(distRoot, 'index.html')) ? distRoot : projectRoot;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -34,7 +35,8 @@ const server = http.createServer((req, res) => {
   const reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
   const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '');
   let filePath = path.join(root, safePath === '/' ? '/index.html' : safePath);
-  if (!filePath.startsWith(root)) {
+  const relative = path.relative(root, path.resolve(filePath));
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
     res.writeHead(403); res.end('Forbidden'); return;
   }
   fs.stat(filePath, (err, stat) => {

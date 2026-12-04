@@ -51,7 +51,8 @@ export function ImportWalletFlow({ onClose, onPin }: { onClose: () => void; onPi
     if (ws.filter(Boolean).length < len) { setMsg({ t: '' }); return; }
     const valid = await bip39Valid(ws);
     if (my !== checkId + 1) return; // stale
-    if (valid === null) { setOk(true); setMsg({ t: 'Palavras válidas (checksum não verificado neste ambiente)', ok: true }); return; }
+    // Fail closed: without WebCrypto we cannot verify the BIP39 checksum, so importing must be blocked.
+    if (valid === null) { setOk(false); setMsg({ t: 'Não foi possível verificar o checksum neste ambiente. Use HTTPS/navegador com WebCrypto.', bad: true }); return; }
     if (valid) { setOk(true); setMsg({ t: 'Frase válida ✓ o checksum confere', ok: true }); }
     else { setMsg({ t: 'As palavras existem, mas a frase não fecha (checksum). Confira a ordem.', bad: true }); }
   }

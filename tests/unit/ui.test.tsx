@@ -1,11 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HomeScreen } from '../src/features/home/HomeScreen';
-import { ReceiveScreen } from '../src/features/receive/ReceiveScreen';
-import { SendScreen } from '../src/features/send/SendScreen';
-import { ActivityScreen } from '../src/features/activity/ActivityScreen';
-import { ProtectionScreen } from '../src/features/protection/ProtectionScreen';
-import { OnboardingScreen } from '../src/features/onboarding/OnboardingScreen';
+import { HomeScreen } from '../../src/features/home/HomeScreen';
+import { ReceiveScreen } from '../../src/features/receive/ReceiveScreen';
+import { SendScreen } from '../../src/features/send/SendScreen';
+import { ActivityScreen } from '../../src/features/activity/ActivityScreen';
+import { ProtectionScreen } from '../../src/features/protection/ProtectionScreen';
+import { OnboardingScreen } from '../../src/features/onboarding/OnboardingScreen';
+import { ImportWalletFlow } from '../../src/features/onboarding/ImportWalletFlow';
 
 beforeEach(() => {
   document.body.className = '';
@@ -81,5 +82,21 @@ describe('ActivityScreen', () => {
     expect(screen.getByText(/Histórico/i)).toBeInTheDocument();
     expect(screen.getByText(/Hoje/i)).toBeInTheDocument();
     expect(screen.getByText(/Esta semana/i)).toBeInTheDocument();
+  });
+});
+
+
+describe('ImportWalletFlow', () => {
+  it('fails closed when WebCrypto subtle is unavailable', async () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    Object.defineProperty(globalThis, 'crypto', { configurable: true, value: { getRandomValues: (a: Uint32Array) => a, subtle: undefined } });
+    try {
+      render(<ImportWalletFlow onClose={() => {}} onPin={() => {}} />);
+      fireEvent.click(screen.getByRole('button', { name: /teste/i }));
+      await screen.findByText(/Não foi possível verificar o checksum/i);
+      expect(screen.getByRole('button', { name: /Continuar/i })).toBeDisabled();
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'crypto', original);
+    }
   });
 });

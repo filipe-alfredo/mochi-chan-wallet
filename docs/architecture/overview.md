@@ -9,7 +9,7 @@ Mochi-chan Wallet é uma SPA React + TypeScript empacotada com Vite. O app simul
 - **UI:** React 19, CSS em `src/styles/main.css` (`package.json`, `src/main.tsx`).
 - **Build/dev:** Vite 7, plugin React (`vite.config.ts`).
 - **Linguagem:** TypeScript strict (`tsconfig.json`).
-- **Testes:** Node `--test` para core/smoke (`tests/*.cjs`), Vitest + Testing Library para UI (`tests/ui.test.tsx`), Playwright para E2E (`e2e/smoke.spec.ts`).
+- **Testes:** Node `--test` para core/smoke (`tests/unit/*.cjs`), Vitest + Testing Library para UI (`tests/unit/ui.test.tsx`), Playwright para E2E (`tests/e2e/smoke.spec.ts`).
 - **CI:** GitHub Actions `.github/workflows/ci.yml` (typecheck, unit, coverage, e2e, build).
 
 ## Estrutura principal
@@ -33,9 +33,12 @@ src/
     wallet-core.cjs       # Artefato gerado por build:core
   styles/main.css         # Estilos globais/responsivos
   utils/qr.ts             # Reexport de qrSvg
-tests/                    # unit/smoke/UI tests
-e2e/                      # Playwright smoke
-server.cjs                # Servidor estático simples
+tests/                    # testes centralizados
+  unit/                   # Node core/smoke + Vitest UI
+  e2e/                    # Playwright E2E + snapshots
+scripts/
+  server.cjs              # Servidor estático simples
+  check-budget.cjs        # budget de bundle
 ```
 
 ## Fluxo de navegação

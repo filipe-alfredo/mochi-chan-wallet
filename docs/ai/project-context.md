@@ -13,7 +13,7 @@
 - `src/features/*` — telas/fluxos (home, receive, send, activity, protection, onboarding).
 - `src/js/core/wallet-core.ts` — domínio puro (formatação, validação, BIP39, calcSendState, qrSvg, adapters). `wallet-core.cjs` é gerado.
 - `src/data/coins.ts` — dados canônicos de moedas/atividades.
-- `tests/` — Node unit/smoke + Vitest UI. `e2e/` — Playwright.
+- `tests/` — Node unit/smoke + Vitest UI. `tests/e2e/` — Playwright.
 
 ## Comandos verificados
 
