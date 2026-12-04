@@ -15,7 +15,7 @@ function randIdx(max: number) {
   return Math.floor(Math.random() * max);
 }
 
-export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { mode: Mode; onClose: () => void; onDone: (msg: string) => void; initialStep?: number }) {
+export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { mode: Mode; onClose: () => void; onDone: (msg: string, pin?: string) => void; initialStep?: number }) {
   const [step, setStep] = useState(initialStep);
   const [words, setWords] = useState<string[]>([]);
   const wordsRef = useRef<string[]>([]);
@@ -25,6 +25,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
   const [pin, setPin] = useState('');
   const [pinFirst, setPinFirst] = useState('');
   const pinFirstRef = useRef('');
+  const finalPinRef = useRef('');
   const [quiz, setQuiz] = useState<{ i: number; right: string; o: string[] }[]>([]);
   const [qi, setQi] = useState(0);
   const [qWrong, setQWrong] = useState(0);
@@ -108,7 +109,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
           if (isWeakPinValue(np)) { showToast('PIN fraco demais. Evite sequências e repetições.'); setPin(''); return; }
           pinFirstRef.current = np; setPinFirst(np); setPin('');
         } else {
-          if (np === pinFirstRef.current) { setPin(''); setPinFirst(''); pinFirstRef.current = ''; go(5); }
+          if (np === pinFirstRef.current) { finalPinRef.current = np; setPin(''); setPinFirst(''); pinFirstRef.current = ''; go(5); }
           else { showToast('Os PINs não conferem. Vamos de novo.'); setPin(''); setPinFirst(''); pinFirstRef.current = ''; }
         }
       }, 160);
@@ -206,7 +207,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
           <div className="chk"><i>✓</i><b>PIN de 6 dígitos criado</b></div>
           <div className="chk"><i>✓</i><b>Biometria para abrir e assinar</b><div className="tg on" role="switch" aria-checked="true" /></div>
           <div className="alias"><label htmlFor="walletAlias">Apelido do cofre (opcional)</label><input id="walletAlias" maxLength={24} autoComplete="off" spellCheck={false} placeholder="Cofre Astral Principal" /></div>
-          <button className="btn pri wz-cta" onClick={() => onDone(mode === 'import' ? 'Cofre restaurado com sucesso ✦' : 'Cofre criado com sucesso ✦')}>Abrir meu cofre ✦</button>
+          <button className="btn pri wz-cta" onClick={() => onDone(mode === 'import' ? 'Cofre restaurado com sucesso ✦' : 'Cofre criado com sucesso ✦', finalPinRef.current)}>Abrir meu cofre ✦</button>
         </section>}
       </div>
       <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">{toast}</div>

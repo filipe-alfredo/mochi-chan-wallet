@@ -10,6 +10,8 @@ import { ProtectionScreen } from './features/protection/ProtectionScreen';
 import { OnboardingScreen } from './features/onboarding/OnboardingScreen';
 import { CreateWalletFlow } from './features/onboarding/CreateWalletFlow';
 import { ImportWalletFlow } from './features/onboarding/ImportWalletFlow';
+import { UnlockScreen } from './features/onboarding/UnlockScreen';
+import { clearVault, hasVault, saveVault, unlockVault } from './js/core/vault';
 
 type TabId = 'home' | 'receive' | 'send' | 'act' | 'prot';
 const TABS: TabId[] = ['home', 'receive', 'send', 'act', 'prot'];
@@ -31,6 +33,7 @@ export function App() {
   const [tab, setTab] = useState<TabId>(() => tabFromHash(location.hash));
   const [stealth, setStealth] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [locked, setLocked] = useState(() => hasVault());
   const [overlay, setOverlay] = useState<'none' | 'create' | 'import' | 'importPin'>('none');
   const [toast, setToast] = useState('');
 
@@ -43,7 +46,17 @@ export function App() {
 
   const go = (id: TabId) => { location.hash = id; setTab(id); };
   const toggleStealth = () => setStealth((v) => !v);
-  const done = (msg: string) => { setEntered(true); setOverlay('none'); setToast(msg); window.setTimeout(() => setToast(''), 1900); };
+  const done = (msg: string, pin?: string) => {
+    setEntered(true); setOverlay('none'); setLocked(false); setToast(msg);
+    window.setTimeout(() => setToast(''), 1900);
+    if (pin) void saveVault(pin, { alias: 'Cofre Astral Principal', createdAt: Date.now(), stealthDefault: false }).catch(() => setToast('Cofre desbloqueado, mas não foi possível salvar localmente.'));
+  };
+  const unlock = async (pin: string) => {
+    await unlockVault(pin);
+    setEntered(true); setLocked(false); setToast('Cofre desbloqueado ✦');
+    window.setTimeout(() => setToast(''), 1900);
+  };
+  const resetVault = () => { clearVault(); setLocked(false); setEntered(false); setToast('Cofre local removido'); window.setTimeout(() => setToast(''), 1900); };
 
   return (
     <div className="phone" id="ph">
@@ -57,7 +70,9 @@ export function App() {
       {tab === 'act' && <ActivityScreen />}
       {tab === 'prot' && <ProtectionScreen stealth={stealth} onToggleStealth={toggleStealth} />}
 
-      {!entered && overlay === 'none' && <OnboardingScreen onCreate={() => setOverlay('create')} onImport={() => setOverlay('import')} />}
+      {!entered && overlay === 'none' && (locked
+        ? <UnlockScreen onUnlock={unlock} onReset={resetVault} />
+        : <OnboardingScreen onCreate={() => setOverlay('create')} onImport={() => setOverlay('import')} />)}
       {overlay === 'create' && <CreateWalletFlow mode="create" onClose={() => setOverlay('none')} onDone={done} />}
       {overlay === 'import' && <ImportWalletFlow onClose={() => setOverlay('none')} onPin={() => setOverlay('importPin')} />}
       {overlay === 'importPin' && <CreateWalletFlow mode="import" initialStep={4} onClose={() => setOverlay('import')} onDone={done} />}

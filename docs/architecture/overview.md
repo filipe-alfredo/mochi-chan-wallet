@@ -68,6 +68,12 @@ Os componentes de shell são renderizados somente após entrar no cofre e usam `
 - `calcSendState` para cálculo de envio.
 - `qrSvg` determinístico para QR visual.
 
+## Estado local e integração
+
+- `src/js/core/vault.ts`: vault local cifrado (PBKDF2-SHA256 + AES-GCM) para estado não sensível; exige PIN após recarregar. Não armazena seed/chave privada.
+- Integração com redes reais ainda não existe: contrato do adapter e decisões pendentes em [blockchain-integration.md](./blockchain-integration.md).
+- Segurança e escopo: [threat-model.md](../security/threat-model.md).
+
 ## Limites e avisos (evidência de UI/código)
 
 - A UI contém mensagens de “demo/exemplo ilustrativo”; não há backend real de blockchain/custódia neste repo.

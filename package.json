@@ -18,9 +18,11 @@
     "lint": "tsc --noEmit",
     "test:unit": "npm run build:core && node --test tests/wallet-core.test.cjs tests/smoke.test.cjs",
     "test:ui": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "perf:budget": "node scripts/check-budget.cjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

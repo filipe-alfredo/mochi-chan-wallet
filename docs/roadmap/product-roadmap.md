@@ -10,7 +10,9 @@
 
 ## Entregas recentes
 
-- **2026-12-04 — UX desktop (Painel Guardião):** sidebar de identidade, rail contextual, layouts em colunas por tela e contrato responsivo automatizado (E2E). Mobile preservado; verificado em 390/900/1024/1280/1600px.
+- **2026-12-04 — UX desktop (Painel Guardião):** sidebar de identidade, rail contextual, onboarding desktop, layouts em colunas por tela e contrato responsivo automatizado (E2E). Mobile preservado; verificado em 390/900/1024/1280/1600px.
+- **2026-12-04 — Qualidade e segurança:** axe automatizado (0 violações high/critical), snapshots visuais locais, LICENSE MIT, threat model, vault local cifrado com lock por PIN (escopo demo) e budget de bundle no CI.
+- **Pendente (bloqueado por decisão externa):** integração blockchain real — provider, custódia e redes precisam ser escolhidos; ver `docs/architecture/blockchain-integration.md`.
 
 ## Critérios de priorização
 

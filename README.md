@@ -47,7 +47,10 @@ O Vite inicia o servidor de desenvolvimento (URL exibida no terminal).
 - [Setup de desenvolvimento](./docs/development/setup.md)
 - [Scripts e configuração](./docs/reference/scripts-and-config.md)
 - [Contexto para IA](./docs/ai/project-context.md)
+- [Roadmap de produto](./docs/roadmap/product-roadmap.md)
+- [Threat model](./docs/security/threat-model.md)
+- [Integração blockchain (contrato)](./docs/architecture/blockchain-integration.md)
 
 ## Licença
 
-Status de licença: **desconhecido** — decisão do proprietário necessária. Não foi encontrado arquivo `LICENSE` no repositório.
+Distribuído sob a licença [MIT](./LICENSE).

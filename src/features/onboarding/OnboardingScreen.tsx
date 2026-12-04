@@ -29,6 +29,16 @@ export function OnboardingScreen({ onCreate, onImport }: { onCreate: () => void;
             </div>
           </div>
         </div>
+        <aside className="desk-onb-copy" aria-hidden="true">
+          <div className="jp-kicker">✦ UM COFRE SÓ SEU ✦</div>
+          <h2 className="desk-onb-title">Sua cripto, com cara de casa.</h2>
+          <p className="desk-onb-sub">Crie ou restaure seu cofre em poucos passos. As chaves ficam neste aparelho — a Mochi só ajuda a cuidar delas.</p>
+          <div className="desk-onb-promises">
+            <div><i>🔑</i><span><b>Só você abre</b><small>Ninguém mais tem suas chaves.</small></span></div>
+            <div><i>📝</i><span><b>24 palavras no papel</b><small>Quem as tem, controla o cofre.</small></span></div>
+            <div><i>✨</i><span><b>Sem complicação</b><small>Um ritual simples, feito com calma.</small></span></div>
+          </div>
+        </aside>
         <div className="start-actions">
           <button className="btn pri two" id="start" onClick={onCreate}><span>Criar cofre novo ✦</span><span className="b2">Leva cerca de 2 minutos</span></button>
           <button className="btn sec two" id="imp" onClick={onImport}><span>Já tenho um cofre</span><span className="b2">Importar com 12 ou 24 palavras</span></button>
