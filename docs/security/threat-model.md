@@ -8,9 +8,9 @@
 
 Evidências:
 - `src/features/onboarding/CreateWalletFlow.tsx`: 24 palavras geradas a partir de um pool estático em memória (`BIP_SAMPLE`), mantidas apenas em estado React.
-- PIN digitado fica em `pin`/`pinFirst` (useState) durante o fluxo. Ao concluir, `src/js/core/vault.ts` deriva uma chave com PBKDF2 (SHA-256, 310k iterações) e cifra com AES-GCM 256 apenas estado não sensível (`alias`, `createdAt`, `stealthDefault`). A frase de recuperação **nunca** é gravada.
+- PIN digitado fica em `pin`/`pinFirst` (useState) durante o fluxo. Ao concluir, `src/js/core/vault.ts` deriva uma chave com PBKDF2 (SHA-256, 600.000 iterações — baseline OWASP, ver `remediation-2026-12-04.md`) e cifra com AES-GCM 256 apenas estado não sensível (`alias`, `createdAt`, `stealthDefault`). A frase de recuperação **nunca** é gravada.
 - `src/features/send/SendScreen.tsx`: “hold-to-sign” é um timer que apenas altera estado; `sheet`/`done` são simulações visuais.
-- `src/utils/qr.ts` + `wallet-core.ts::qrSvg`: o QR é um padrão visual determinístico (PRNG a partir do endereço), **não um QR escaneável codificando o endereço**.
+- `src/utils/qr.ts` + `wallet-core.ts::qrMatrix/qrSvg`: QR real codificado pela biblioteca `qrcode`, renderizado como retângulos React (sem `dangerouslySetInnerHTML`). Fallback ilustrativo removido em 2026-12-04.
 - `src/features/receive/ReceiveScreen.tsx`: endereços vêm de dados estáticos (`src/data/coins.ts`); “copiar” usa `navigator.clipboard`.
 - `src/App.tsx`: `entered` é estado volátil; recarregar a página exige desbloqueio com PIN (`UnlockScreen`) quando existe vault local; “Esqueci o PIN” apaga o vault e volta ao onboarding.
 
@@ -47,7 +47,7 @@ Evidências:
 ## 5. Findings (contextuais ao estado atual)
 
 ### S-01 — Ausência de custódia e assinatura reais
-- **Estado parcial (2026-12-04):** vault local cifrado com PIN implementado para estado não sensível;ainda não há chave privada real, assinatura ou broadcast. Não usar PIN/frase reais.
+- **Estado parcial (2026-12-04):** vault local cifrado com PIN implementado para estado não sensível; ainda não há chave privada real, assinatura ou broadcast. Não usar PIN/frase reais.
 - **Categoria:** dados sensíveis insuficientemente protegidos / design (CWE-522 quando tratado como produto real).
 - **Severidade contextual:** **High se o usuário acreditar ser carteira real**; **Info no escopo demo declarado**.
 - **Evidência:** PIN e frase apenas em estado; `SendScreen` simula assinatura com timer.
@@ -55,19 +55,15 @@ Evidências:
 - **Remediação:** manter disclaimers; nunca aceitar seed/PIN real; antes de produto, adotar WebCrypto + armazenamento protegido ou hardware-backed key store.
 - **Risco residual:** alto enquanto rótulo demo for ignorado.
 
-### S-02 — QR visual não é funcional
+### S-02 — QR visual não é funcional — CORRIGIDO (2026-12-04)
 - **Categoria:** engano de interface / integridade de dados.
-- **Severidade:** Medium (pode levar usuário a compartilhar endereço incorreto).
-- **Evidência:** `qrSvg()` gera retângulos pseudoaleatórios; não há encoder de QR real.
-- **Remediação:** usar biblioteca de QR estabelecida e testar decode do endereço; ou rotular claramente “visual ilustrativo”.
-- **Estado:** documentado; não corrigido nesta rodada.
+- **Evidência anterior:** `qrSvg()` gerava retângulos pseudoaleatórios.
+- **Correção:** `QRCode.create()` (`qrcode@1.5.4`) + `qrMatrix()`; `ReceiveScreen` renderiza `<rect>` React; E2E verifica >100 módulos.
+- **Residual:** sem teste de decode independente; ver `remediation-2026-12-04.md`.
 
-### S-03 — Sem CSP / SRI para recursos externos
-- **Categoria:** configuração de segurança ausente (CWE-1021 relacionado a clickjacking/Script injection surface).
-- **Severidade:** Low no demo; Medium se passar a lidar com valores reais.
-- **Evidência:** `index.html` carrega Google Fonts sem `integrity`/`crossorigin` completo; nenhuma CSP.
-- **Remediação:** CSP via build (`transformIndexHtml`) com allowlist de fontes; considerar self-host de fontes.
-- **Estado:** recomendação; não aplicado para não quebrar HMR do Vite.
+### S-03 — Sem CSP / SRI para recursos externos — PARCIALMENTE CORRIGIDO
+- **Correção aplicada:** CSP injetada apenas no build via `transformIndexHtml` em `vite.config.ts`, com allowlist de Google Fonts; smoke do build sem erros de console.
+- **Residual:** SRI/self-host das fontes não aplicado; HMR do dev permanece sem CSP (decisão deliberada).
 
 ### S-04 — Superfície de injeção via `dangerouslySetInnerHTML`
 - **Categoria:** XSS potencial (CWE-79).

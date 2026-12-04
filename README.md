@@ -32,13 +32,17 @@ O Vite inicia o servidor de desenvolvimento (URL exibida no terminal).
 | `npm run dev` | Servidor de desenvolvimento Vite |
 | `npm run build` | `build:core` + `typecheck` + build Vite |
 | `npm run preview` | Preview do build |
-| `npm start` | Servidor estático simples (`server.cjs`) |
+| `npm start` | Servidor estático simples (`scripts/server.cjs`) |
 | `npm run typecheck` | TypeScript `--noEmit` |
-| `npm run test:unit` | `build:core` + Node tests (`tests/*.cjs`) |
+| `npm run test:unit` | `build:core` + Node tests (`tests/unit/*.cjs`) |
 | `npm run test:ui` | Vitest + Testing Library (jsdom) |
 | `npm run test:e2e` | Playwright E2E |
 | `npm run test:coverage` | Vitest coverage (v8) |
 | `npm run check` | typecheck + test + build |
+
+## Layout da raiz
+
+Arquivos obrigatórios por convenção permanecem na raiz: `package.json`, `package-lock.json`, `index.html` (entry do Vite), `tsconfig.json`, `tsconfig.tests.json`, configs de Vite/Vitest/Playwright e os documentos de governança (`README.md`, `LICENSE`, `SECURITY.md`, `AGENTS.md`, `.gitignore`). Scripts executáveis ficam em `scripts/` (`server.cjs`, `check-budget.cjs`); novos scripts devem seguir essa convenção.
 
 ## Documentação
 

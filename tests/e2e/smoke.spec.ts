@@ -44,6 +44,13 @@ test('create flow rejects weak PIN', async ({ page }) => {
   await expect(page.getByText(/PIN fraco demais/i)).toBeVisible();
 });
 
+test('receive renders a real QR matrix', async ({ page }) => {
+  await enterWallet(page);
+  await page.locator('#nav .tab[data-go="receive"]').click();
+  await expect(page.locator('#qr')).toBeVisible();
+  expect(await page.locator('#qr rect').count()).toBeGreaterThan(100);
+});
+
 test('vault requires PIN after reload and unlocks with the created PIN', async ({ page }) => {
   await enterWallet(page);
   await page.waitForFunction(() => !!localStorage.getItem('mochi-chan-vault-v1'));

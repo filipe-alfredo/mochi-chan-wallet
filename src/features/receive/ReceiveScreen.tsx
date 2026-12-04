@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { coins } from '../../data/coins';
 import { CoinIcon } from '../../components/CoinIcon';
 import { Mascot } from '../../components/Mascot';
-import { qrSvg } from '../../utils/qr';
+import { qrMatrix } from '../../utils/qr';
 
 export function ReceiveScreen() {
   const [idx, setIdx] = useState(0);
   const [toast, setToast] = useState('');
   const c = coins[idx];
-  const qr = useMemo(() => qrSvg(c.address), [c.address]);
+  const qr = useMemo(() => qrMatrix(c.address), [c.address]);
 
   const showToast = (t: string) => { setToast(t); window.setTimeout(() => setToast(''), 1900); };
   const copy = async () => {
@@ -30,7 +30,9 @@ export function ReceiveScreen() {
       <div className="qr-box">
         <i className="qr-corner qc1"></i><i className="qr-corner qc2"></i>
         <i className="qr-corner qc3"></i><i className="qr-corner qc4"></i>
-        <svg id="qr" viewBox="0 0 29 29" role="img" aria-label="QR Code do endereço" dangerouslySetInnerHTML={{ __html: qr }}></svg>
+        <svg id="qr" viewBox={`0 0 ${qr.size + 4} ${qr.size + 4}`} role="img" aria-label="QR Code do endereço">
+          {qr.cells.map(([x, y], i) => <rect key={i} x={x + 2} y={y + 2} width="1" height="1" fill="#221246" />)}
+        </svg>
         <div className="mas-center"><Mascot mood="happy" /></div>
       </div>
       <div className="addr" id="addr">{c.address}</div>
