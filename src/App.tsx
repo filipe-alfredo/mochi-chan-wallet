@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IconSprite } from './components/IconSprite';
+import { Mascot } from './components/Mascot';
 import { BottomNav } from './features/shell/BottomNav';
 import { HomeScreen } from './features/home/HomeScreen';
 import { ReceiveScreen } from './features/receive/ReceiveScreen';
@@ -12,6 +13,14 @@ import { ImportWalletFlow } from './features/onboarding/ImportWalletFlow';
 
 type TabId = 'home' | 'receive' | 'send' | 'act' | 'prot';
 const TABS: TabId[] = ['home', 'receive', 'send', 'act', 'prot'];
+
+const RAIL_TIPS: Record<TabId, string> = {
+  home: 'Seu cofre está em ordem. Toque nos ativos para ver detalhes.',
+  receive: 'Compartilhe o endereço da rede certa. Um selo errado pode perder fundos.',
+  send: 'Revise rede, endereço e taxa antes de segurar para assinar.',
+  act: 'Cada movimento fica registrado aqui, com status e confirmações.',
+  prot: 'Segurança em camadas: frase, biometria e bloqueio automático.',
+};
 
 function tabFromHash(hash: string): TabId {
   const h = hash.replace('#', '') as TabId;
@@ -53,6 +62,31 @@ export function App() {
       {overlay === 'import' && <ImportWalletFlow onClose={() => setOverlay('none')} onPin={() => setOverlay('importPin')} />}
       {overlay === 'importPin' && <CreateWalletFlow mode="import" initialStep={4} onClose={() => setOverlay('import')} onDone={done} />}
 
+      {entered && <>
+        <header className="desk-brand" aria-hidden="true">
+          <div className="desk-brand-mascot"><Mascot mood="guard" /></div>
+          <div className="desk-brand-name">Cofre Astral</div>
+          <div className="desk-brand-sub">Guardiã S+</div>
+        </header>
+        <aside className="desk-rail" aria-label="Painel de contexto do cofre">
+          <div className="rail-card rail-mochi">
+            <div className="rail-mochi-face"><Mascot mood={tab === 'send' ? 'guard' : 'happy'} /></div>
+            <div>
+              <div className="rail-kicker">Mochi Guardiã</div>
+              <div className="rail-tip">{RAIL_TIPS[tab]}</div>
+            </div>
+          </div>
+          <div className="rail-card rail-status">
+            <div className="rail-kicker">Estado do cofre</div>
+            <div className="rail-status-line"><i className={stealth ? 'dot off' : 'dot'}></i>{stealth ? 'Modo furtivo ativo' : 'Saldos visíveis'}</div>
+            <div className="rail-status-line"><i className="dot"></i>11 redes conectadas</div>
+            <div className="rail-status-line"><i className="dot"></i>Chaves neste dispositivo</div>
+          </div>
+          <div className="rail-card rail-note">
+            <span aria-hidden="true">✦</span> Cada ação é revisada antes de acontecer. Você sempre tem a última palavra.
+          </div>
+        </aside>
+      </>}
       {entered && <BottomNav active={tab} onGo={go} />}
       <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>

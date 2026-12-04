@@ -118,6 +118,17 @@ export function SendScreen() {
       </div>
       <div className="btns"><button className="btn pri" id="review" disabled={!canReview} onClick={() => setSheet(true)}>Revisar envio ✦</button></div>
 
+      <aside className="send-summary card" aria-label="Resumo do envio">
+        <div className="rail-kicker">Resumo do envio</div>
+        <div className="kv"><span>Ativo</span><b>{c.symbol}</b></div>
+        <div className="kv"><span>Rede</span><b>{c.network}</b></div>
+        <div className="kv"><span>Quantidade</span><b>{qty || '0'} {c.symbol}</b></div>
+        <div className="kv"><span>Valor estimado</span><b>R$ {fmtBRL(s.brl)}</b></div>
+        <div className="kv"><span>Taxa</span><b>R$ {fmtBRL(c.fee * spd * c.priceBRL)}</b></div>
+        <div className="kv"><span>Endereço</span><b style={{ wordBreak: 'break-all', maxWidth: 220 }}>{addrOk ? 'Válido ✓' : 'Inválido'}</b></div>
+        <div className="send-summary-note">✦ Confira os dados antes de segurar para assinar.</div>
+      </aside>
+
       <div className={`veil ${sheet ? 'on' : ''}`} id="veil" onClick={() => setSheet(false)}></div>
       <div className={`sheet ${sheet ? 'on' : ''}`} id="sheet" role="dialog" aria-modal="true" aria-label="Confirmar transação">
         <div className="grab"></div>

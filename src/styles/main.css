@@ -768,18 +768,33 @@ nav{
 #onb .start-actions{margin-top:44px}
 @media(max-height:760px){#onb .brand-lockup{margin-top:20px}#onb .start-actions{margin-top:26px}}
 
-/* ===== Responsive: desktop / tablet ===== */
+/* ===== Desktop shell: Painel Guardião ===== */
+.desk-brand,.desk-rail,.send-summary{display:none}
+
 @media(min-width:900px){
-  .phone{
-    height:100dvh;min-height:100dvh;overflow:hidden;
+  :root{
+    --desk-side:84px;
+    --desk-rail:340px;
+    --desk-gap:22px;
   }
-  .screen{
-    padding:32px 40px 40px 128px;
+  .phone{height:100dvh;min-height:100dvh;overflow:hidden}
+
+  /* Sidebar identity above navigation */
+  .desk-brand{
+    display:flex;position:absolute;left:16px;top:16px;z-index:9;
+    width:var(--desk-side);flex-direction:column;align-items:center;gap:1px;
+    padding:10px 4px;border-radius:24px;text-align:center;
+    background:rgba(255,255,255,.88);border:1.5px solid #fff;
+    box-shadow:var(--shadow);backdrop-filter:blur(18px);
   }
-  .screen > *{max-width:1080px;margin-left:auto;margin-right:auto}
+  .desk-brand-mascot{width:46px;height:46px;display:grid;place-items:center}
+  .desk-brand-mascot .mas svg{width:46px;height:46px;display:block}
+  .desk-brand-name{font-family:'Fredoka',sans-serif;font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.15}
+  .desk-brand-sub{font-size:8px;font-weight:900;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}
+
   nav{
-    left:16px;top:16px;bottom:16px;right:auto;
-    width:84px;height:auto;
+    left:16px;top:110px;bottom:16px;right:auto;
+    width:var(--desk-side);height:auto;
     flex-direction:column;justify-content:flex-start;gap:8px;
     padding:18px 10px;border-radius:28px;
   }
@@ -793,16 +808,110 @@ nav{
   }
   .fab svg{transform:none}
   .fab:active{transform:scale(.92)}
-  /* hide-onboarding state on desktop sidebar */
   nav[style*="translateY(110px)"]{transform:translateX(-120px) !important}
 
-  /* Desktop: wider content + multi-column cards */
-  #assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #recent,#a1,#a2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #assets .row.card,#recent .row.card,#a1 .row.card,#a2 .row.card{margin:0}
+  /* Context rail (enabled on wide screens below) */
+  .desk-rail{
+    display:none;position:absolute;right:24px;top:28px;bottom:32px;z-index:6;
+    width:var(--desk-rail);flex-direction:column;gap:14px;
+    overflow-y:auto;scrollbar-width:none;
+  }
+  .desk-rail::-webkit-scrollbar{display:none}
+  .rail-card{
+    padding:16px;border-radius:22px;
+    background:rgba(255,255,255,.86);border:1.5px solid #fff;
+    box-shadow:var(--shadow);backdrop-filter:blur(18px);
+  }
+  .rail-kicker{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:6px}
+  .rail-mochi{display:flex;gap:12px;align-items:center}
+  .rail-mochi-face{width:64px;height:64px;flex:none;display:grid;place-items:center}
+  .rail-mochi-face .mas svg{width:64px;height:64px;display:block}
+  .rail-tip{font-size:12px;font-weight:800;line-height:1.5;color:var(--ink)}
+  .rail-status-line{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--ink);padding:5px 0}
+  .rail-status-line .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px rgba(22,199,154,.16);flex:none}
+  .rail-status-line .dot.off{background:#c9bce6;box-shadow:0 0 0 3px rgba(124,77,255,.12)}
+  .rail-note{font-size:11.5px;font-weight:800;color:var(--ink-soft);line-height:1.5}
+  .rail-note span{color:var(--pink);margin-right:5px}
 
-  /* Wider screens: constrain reading width */
-  .field.card,.set.card,.row.card,.prot.card,.amt-wrap,.speed-grid,.chips-wrap,.qr-box,.addr,.warn,.btns,.seed-box,.alias,.note{max-width:1080px}
+  /* Content area: no generic stretch, structured columns instead */
+  .screen{padding:28px 40px 32px calc(var(--desk-side) + 52px)}
+  .screen > *{max-width:none;margin-left:0;margin-right:0}
+  .screen h1{font-size:28px}
+  .bubble{max-width:720px}
+  .row.card{margin-bottom:8px}
+
+  /* HOME — dashboard */
+  #home{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(260px,320px);
+    grid-template-rows:auto auto 206px 112px auto auto;
+    gap:14px var(--desk-gap);align-content:start;
+  }
+  #home > .top{grid-column:1/-1;grid-row:1}
+  #home > .bubble{grid-column:1/-1;grid-row:2}
+  #home > .hero{grid-column:1;grid-row:3;align-self:start;padding:22px 24px 16px}
+  #home > .quick{grid-column:1;grid-row:4;align-self:start;max-width:560px}
+  #home > h2:nth-of-type(1){grid-column:2;grid-row:3;align-self:end;margin:0 2px 2px}
+  #home > #assets{
+    grid-column:2;grid-row:4 / span 3;align-self:start;
+    display:flex;flex-direction:column;gap:6px;
+    max-height:420px;overflow-y:auto;scrollbar-width:thin;padding-right:3px;
+  }
+  #home > #assets::-webkit-scrollbar{width:4px}
+  #home > #assets::-webkit-scrollbar-thumb{background:rgba(124,77,255,.28);border-radius:4px}
+  #home > h2:nth-of-type(2){grid-column:1;grid-row:5;align-self:end;margin:0 4px}
+  #home > #recent{grid-column:1;grid-row:6;align-self:start;display:grid;grid-template-columns:1fr;gap:10px}
+  #home #assets .row.card,#home #recent .row.card{margin:0}
+  #home #assets .row.card{padding:8px 12px;min-height:58px}
+  #home .bal{font-size:clamp(30px,3.4vw,42px)}
+  #home .hero .spark{height:52px}
+
+  /* SEND — form + sticky summary */
+  #send{
+    display:grid;
+    grid-template-columns:minmax(0,680px) minmax(260px,340px);
+    gap:14px var(--desk-gap);align-content:start;
+  }
+  #send > div:nth-child(1),#send > .chips-wrap{grid-column:1/-1}
+  #send > .amt-wrap,#send > div.field.card,#send > .speed-grid,#send > .btns{grid-column:1}
+  .send-summary{
+    display:flex;grid-column:2;grid-row:3 / span 4;
+    flex-direction:column;align-self:start;position:sticky;top:28px;padding:18px;
+  }
+  .send-summary .kv{font-size:12.5px;padding:8px 0}
+  .send-summary-note{margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(124,77,255,.08);font-size:11px;font-weight:800;color:var(--deep);line-height:1.5}
+  #send .chips-wrap{margin:10px 0 6px}
+  #send .chips{padding:8px 4px 14px}
+
+  /* RECEIVE — QR left, address and actions right */
+  #receive{
+    display:grid;
+    grid-template-columns:minmax(0,320px) minmax(0,600px);
+    gap:14px var(--desk-gap);align-content:start;
+  }
+  #receive > h1,#receive > .sub,#receive > .chips-wrap{grid-column:1/-1}
+  #receive > .qr-box{grid-column:1;grid-row:4 / span 3;width:100%;max-width:320px;margin:0}
+  #receive > .addr{grid-column:2;grid-row:4;margin:0}
+  #receive > .warn{grid-column:2;grid-row:5;margin:0}
+  #receive > .btns{grid-column:2;grid-row:6;max-width:600px}
+  #receive .chips-wrap{margin:10px 0 6px}
+  #receive .chips{padding:8px 4px 14px}
+
+  /* ACTIVITY — grouped list in two columns */
+  #act{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+  #act > h1,#act > .sub{grid-column:1}
+  #act > .day{grid-column:1;margin:6px 2px 0;font-size:11px}
+  #act > #a1,#act > #a2{grid-column:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #act > #a1 .row.card,#act > #a2 .row.card{margin:0}
+
+  /* PROTECTION — shield card + settings column */
+  #prot{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:14px var(--desk-gap);align-content:start}
+  #prot > h1,#prot > .sub{grid-column:1/-1}
+  #prot > .card.prot{grid-column:1;grid-row:3 / span 4;margin:0;padding:24px;text-align:left}
+  #prot > .card.prot .mas-shield{margin:0 0 12px}
+  #prot > .set.card{grid-column:2;margin:0}
+
+  /* Sheets / overlays */
   .sheet{
     left:50%;right:auto;bottom:24px;
     width:min(560px,calc(100vw - 160px));
@@ -818,6 +927,15 @@ nav{
   .toast{left:50%}
 }
 
-@media(min-width:1200px){
-  .screen{padding-left:144px;padding-right:56px}
+/* Wide desktop: reveal the context rail and reserve its space */
+@media(min-width:1280px){
+  .desk-rail{display:flex}
+  .screen{padding-right:calc(var(--desk-rail) + 56px)}
+  .screen h1{font-size:30px}
+  #home,#prot{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}
+  #send{grid-template-columns:minmax(0,680px) minmax(280px,360px)}
+}
+
+@media(min-width:1440px){
+  #home > #recent{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
