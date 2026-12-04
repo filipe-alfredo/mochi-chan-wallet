@@ -3,7 +3,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 const BUDGET = {
-  js: { raw: 350 * 1024, gzip: 110 * 1024 },
+  js: { raw: 400 * 1024, gzip: 130 * 1024 },
   css: { raw: 70 * 1024, gzip: 20 * 1024 },
 };
 

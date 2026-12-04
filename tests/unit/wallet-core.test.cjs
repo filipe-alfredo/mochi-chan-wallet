@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fmtBRL, fmtQty, parseQtyBR, escapeHTML, validateWalletAddress, validateAddressForNetwork, isWeakPinValue, normalizeBip39Words, calcSendState, coinFromTuple, coinToTuple, coinsFromTuples, qrSvg } = require('../src/js/core/wallet-core.cjs');
+const { fmtBRL, fmtQty, parseQtyBR, escapeHTML, validateWalletAddress, validateAddressForNetwork, isWeakPinValue, normalizeBip39Words, calcSendState, coinFromTuple, coinToTuple, coinsFromTuples, qrSvg } = require('../../src/js/core/wallet-core.cjs');
 
 test('parseQtyBR parses pt-BR decimals', () => {
   assert.equal(parseQtyBR('0,0150'), 0.015);
@@ -30,12 +30,22 @@ test('validateAddressForNetwork validates by network/symbol', () => {
   assert.equal(validateAddressForNetwork('0x71C7656EC7ab88b098defB751B7401B5f6d8976F', 'BTC'), false);
   assert.equal(validateAddressForNetwork('7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', 'SOL'), true);
   assert.equal(validateAddressForNetwork('rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY', 'XRP Ledger'), true);
+  assert.equal(validateAddressForNetwork('0x71c7656EC7ab88b098defB751B7401B5f6d8976F', 'ETH'), false); // bad EIP-55 case
+  assert.equal(validateAddressForNetwork('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh', 'BTC'), true); // bech32 checksum
+  assert.equal(validateAddressForNetwork('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlj', 'BTC'), false);
+  assert.equal(validateAddressForNetwork('rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY', 'XRP Ledger'), true);
+  assert.equal(validateAddressForNetwork('rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDX', 'XRP Ledger'), false);
+  assert.equal(validateAddressForNetwork('bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a', 'BCH'), true);
+  assert.equal(validateAddressForNetwork('bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6b', 'BCH'), false);
+  assert.equal(validateAddressForNetwork('a'.repeat(30), 'rede-desconhecida'), false);
 });
 
 test('isWeakPinValue flags repeats and sequences', () => {
   assert.equal(isWeakPinValue('111111'), true);
   assert.equal(isWeakPinValue('123456'), true);
   assert.equal(isWeakPinValue('654321'), true);
+  assert.equal(isWeakPinValue('121212'), true);
+  assert.equal(isWeakPinValue('123123'), true);
   assert.equal(isWeakPinValue('147258'), false);
 });
 
@@ -80,7 +90,8 @@ test('qrSvg is deterministic and contains finder markers', () => {
   const b = qrSvg('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh');
   assert.equal(a, b);
   assert.ok(a.includes('<rect'));
-  assert.ok(a.includes('#7c4dff'));
+  assert.ok(a.includes('fill="#fff"')); // quiet zone
+  assert.ok(a.includes('fill="#221246"')); // real QR modules
 });
 
 
