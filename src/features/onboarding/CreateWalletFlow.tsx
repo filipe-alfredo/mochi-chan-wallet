@@ -15,7 +15,7 @@ function randIdx(max: number) {
   return Math.floor(Math.random() * max);
 }
 
-export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { mode: Mode; onClose: () => void; onDone: (msg: string) => void; initialStep?: number }) {
+export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { mode: Mode; onClose: () => void; onDone: (msg: string, pin?: string) => void; initialStep?: number }) {
   const [step, setStep] = useState(initialStep);
   const [words, setWords] = useState<string[]>([]);
   const wordsRef = useRef<string[]>([]);
@@ -25,6 +25,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
   const [pin, setPin] = useState('');
   const [pinFirst, setPinFirst] = useState('');
   const pinFirstRef = useRef('');
+  const finalPinRef = useRef('');
   const [quiz, setQuiz] = useState<{ i: number; right: string; o: string[] }[]>([]);
   const [qi, setQi] = useState(0);
   const [qWrong, setQWrong] = useState(0);
@@ -108,7 +109,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
           if (isWeakPinValue(np)) { showToast('PIN fraco demais. Evite sequências e repetições.'); setPin(''); return; }
           pinFirstRef.current = np; setPinFirst(np); setPin('');
         } else {
-          if (np === pinFirstRef.current) { setPin(''); setPinFirst(''); pinFirstRef.current = ''; go(5); }
+          if (np === pinFirstRef.current) { finalPinRef.current = np; setPin(''); setPinFirst(''); pinFirstRef.current = ''; go(5); }
           else { showToast('Os PINs não conferem. Vamos de novo.'); setPin(''); setPinFirst(''); pinFirstRef.current = ''; }
         }
       }, 160);
@@ -167,7 +168,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
         </section>}
 
         {step === 2 && <section className="wz on" data-s="2">
-          <div className="w-head"><div className="wz-mas sm"><Mascot mood="happy" /></div><div><h1>Anote suas palavras</h1><p>Escreva à mão, na ordem. <span className="demo">demo</span></p></div></div>
+          <div className="w-head"><div className="wz-mas sm"><Mascot mood="happy" /></div><div><h1>Anote suas palavras</h1><p>Escreva à mão, na ordem. <span className="demo">frase de demonstração — não é BIP39</span></p></div></div>
           <div className={`wcard ${revealed ? 'on' : ''}`} id="wcard">
             <div className="wc-top"><b id="wRange">Palavras {page * 6 + 1}–{page * 6 + 6} de 24</b><span id="wTimer">{revealed ? `esconde em ${revealLeft}s` : ''}</span></div>
             <div className="wc-grid" id="wGrid">{pageWords.map((w, i) => <div key={i} className="wd"><span>{page * 6 + i + 1}</span>{revealed ? w : '••••••'}</div>)}</div>
@@ -206,7 +207,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
           <div className="chk"><i>✓</i><b>PIN de 6 dígitos criado</b></div>
           <div className="chk"><i>✓</i><b>Biometria para abrir e assinar</b><div className="tg on" role="switch" aria-checked="true" /></div>
           <div className="alias"><label htmlFor="walletAlias">Apelido do cofre (opcional)</label><input id="walletAlias" maxLength={24} autoComplete="off" spellCheck={false} placeholder="Cofre Astral Principal" /></div>
-          <button className="btn pri wz-cta" onClick={() => onDone(mode === 'import' ? 'Cofre restaurado com sucesso ✦' : 'Cofre criado com sucesso ✦')}>Abrir meu cofre ✦</button>
+          <button className="btn pri wz-cta" onClick={() => onDone(mode === 'import' ? 'Cofre restaurado com sucesso ✦' : 'Cofre criado com sucesso ✦', finalPinRef.current)}>Abrir meu cofre ✦</button>
         </section>}
       </div>
       <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">{toast}</div>

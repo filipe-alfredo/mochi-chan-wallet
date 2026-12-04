@@ -31,7 +31,7 @@ export function HomeScreen({ onGo, stealth = false, onToggleStealth }: { onGo: (
   return (
     <section className="screen on" id="home">
       <div className="top">
-        <div className="mas-wrap" id="masBtn" role="button" tabIndex={0} aria-label="Conversar com Mochi-chan" title="Toque na Mochi-chan!" onClick={nextQuote} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuote(); } }}>
+        <div className="mas-wrap" id="masBtn" role="button" tabIndex={0} aria-label="Conversar com Mochi-chan. Lv.12" title="Toque na Mochi-chan!" onClick={nextQuote} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuote(); } }}>
           <Mascot mood={mood} />
           <span className="mas-badge">Lv.12</span>
         </div>
@@ -42,7 +42,7 @@ export function HomeScreen({ onGo, stealth = false, onToggleStealth }: { onGo: (
         <div className="pill"><i className="dot"></i>11 redes</div>
       </div>
 
-      <div className="bubble" id="bubble" role="button" tabIndex={0} aria-label="Próxima dica da Mochi-chan" onClick={nextQuote} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuote(); } }}>
+      <div className="bubble" id="bubble" role="button" tabIndex={0} aria-label={`Próxima dica da Mochi-chan: ${quotes[qIdx]} Dica`} onClick={nextQuote} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextQuote(); } }}>
         <span id="btxt" aria-live="polite">{quotes[qIdx]}</span>
         <span className="bubble-tag">Dica</span>
       </div>
@@ -88,7 +88,8 @@ export function HomeScreen({ onGo, stealth = false, onToggleStealth }: { onGo: (
           const brl = c.balance * c.priceBRL;
           const neg = c.change.startsWith('-');
           return (
-            <div key={idx} className="row card" role="button" tabIndex={0} aria-label={`Enviar ${c.name} pela rede ${c.network}`} onClick={() => onGo('send')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGo('send'); } }}>
+            <div key={idx} className="row card" role="button" tabIndex={0} onClick={() => onGo('send')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGo('send'); } }}>
+              <span className="sr-only">Enviar </span>
               <CoinIcon coin={c} />
               <div>
                 <div className="n">{c.name} <span className="net-tag">{c.network}</span></div>

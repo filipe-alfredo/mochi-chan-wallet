@@ -1,8 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './tests/e2e',
   outputDir: './reports/playwright',
+  // Snapshots are generated locally per platform; avoid cross-platform font-rendering diffs in CI.
+  testIgnore: process.env.CI ? ['**/visual.spec.ts'] : [],
   timeout: 30_000,
   retries: 0,
   use: {
