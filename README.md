@@ -42,7 +42,7 @@ O Vite inicia o servidor de desenvolvimento (URL exibida no terminal).
 
 ## Layout da raiz
 
-Arquivos obrigatórios por convenção permanecem na raiz: `package.json`, `package-lock.json`, `index.html` (entry do Vite), `tsconfig.json`, configs de Vite/Vitest/Playwright e os documentos de governança (`README.md`, `LICENSE`, `SECURITY.md`, `AGENTS.md`, `.gitignore`). Scripts executáveis ficam em `scripts/` (`server.cjs`, `check-budget.cjs`); novos scripts devem seguir essa convenção.
+Arquivos obrigatórios por convenção permanecem na raiz: `package.json`, `package-lock.json`, `index.html` (entry do Vite), `tsconfig.json`, `tsconfig.tests.json`, configs de Vite/Vitest/Playwright e os documentos de governança (`README.md`, `LICENSE`, `SECURITY.md`, `AGENTS.md`, `.gitignore`). Scripts executáveis ficam em `scripts/` (`server.cjs`, `check-budget.cjs`); novos scripts devem seguir essa convenção.
 
 ## Documentação
 
