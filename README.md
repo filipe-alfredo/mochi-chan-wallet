@@ -6,7 +6,7 @@ Interface de carteira cripto (UI/demo) construída com React, Vite e TypeScript.
 
 ## Recursos principais
 
-- **Shell responsivo**: layout mobile/desktop (sidebar no desktop), navegação por hash.
+- **Shell responsivo**: mobile preservado; desktop com sidebar de identidade, painel contextual (“Painel Guardião”) e layouts em colunas — navegação por hash.
 - **Onboarding e cofre**: criar cofre, gerar frase demo, quiz, PIN; importar frase BIP39 com validação de checksum.
 - **Carteira**: tela inicial com saldo/ativos, receber (QR/endereço), enviar (validação por rede, cálculo de taxa, hold-to-sign simulado), histórico e segurança/stealth.
 - **Core testável**: utilitários de domínio em `src/js/core/wallet-core.ts` (formatação, validação, cálculo de envio, QR, adapters).

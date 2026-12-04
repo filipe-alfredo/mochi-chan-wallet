@@ -44,6 +44,18 @@ server.cjs                # Servidor estático simples
 - Antes de `entered`, exibe onboarding; create/import são overlays.
 - Após concluir fluxo, `entered=true` e `BottomNav` é exibido.
 
+## Experiência desktop (Painel Guardião)
+
+O layout desktop é progressivo e não altera o mobile:
+
+- **Sidebar** (`desk-brand` + `nav`): identidade do cofre e navegação em coluna, fixa à esquerda a partir de 900px.
+- **Rail contextual** (`desk-rail`): dicas por tela, estado do cofre e nota de segurança; exibido a partir de 1280px, com espaço reservado no conteúdo.
+- **Conteúdo em colunas**: Home (hero/ações + ativos/histórico), Enviar (formulário + resumo sticky), Receber (QR + endereço/ações), Histórico (lista em colunas) e Segurança (card de escudo + ajustes).
+- **Larguras por função**: formulários limitados, listas compactas e sem `max-width` genérico aplicado a todos os filhos. A lista de ativos tem altura máxima com scroll interno no desktop.
+- **Breakpoints**: base mobile; 900px desktop compacto; 1280px rail; 1440px histórico recente em duas colunas.
+
+Os componentes de shell são renderizados somente após entrar no cofre e usam `display:none` no mobile, preservando o fluxo original.
+
 ## Domínio/core
 
 `src/js/core/wallet-core.ts` centraliza funções puras/testáveis:

@@ -17,9 +17,9 @@
 
 | Documento | Status | Última verificação | Observação |
 |---|---|---:|---|
-| `README.md` | active | 2026-12-03 | Baseado em `package.json`, estrutura de `src/`, scripts e testes locais. |
-| `docs/architecture/overview.md` | active | 2026-12-03 | Visão de alto nível; não substitui leitura de código. |
+| `README.md` | active | 2026-12-04 | Baseado em `package.json`, estrutura de `src/`, scripts e testes locais; inclui shell desktop. |
+| `docs/architecture/overview.md` | active | 2026-12-04 | Inclui a seção de experiência desktop (Painel Guardião). |
 | `docs/development/setup.md` | active | 2026-12-03 | Comandos verificados contra `package.json`. |
 | `docs/reference/scripts-and-config.md` | active | 2026-12-03 | Inclui variáveis `PORT`/`NO_OPEN` observadas em `server.cjs`. |
 | `docs/ai/project-context.md` | active | 2026-12-03 | L1: contexto essencial, sem dump completo. |
-| `docs/roadmap/product-roadmap.md` | active | 2026-12-03 | Roadmap priorizado baseado no estado atual do repo. |
+| `docs/roadmap/product-roadmap.md` | active | 2026-12-04 | Roadmap priorizado; registra entrega de UX desktop. |

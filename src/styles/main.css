@@ -936,6 +936,15 @@ nav{
   #send{grid-template-columns:minmax(0,680px) minmax(280px,360px)}
 }
 
+@media(min-width:900px) and (max-width:1279px){
+  #home{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
+  #home #assets .row.card{padding:7px 10px;gap:8px}
+  #home #assets .row.card .coin{width:36px;height:36px;font-size:15px;border-radius:12px}
+  #home #assets .row.card .n{font-size:13px}
+  #home #assets .row.card .r b{font-size:13px;white-space:nowrap}
+  #home #assets .net-tag{display:none}
+}
+
 @media(min-width:1440px){
   #home > #recent{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

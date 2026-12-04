@@ -8,6 +8,10 @@
 
 > Este roadmap prioriza evolução de demo para produto confiável. Itens de segurança e correção vêm antes de expansão de features.
 
+## Entregas recentes
+
+- **2026-12-04 — UX desktop (Painel Guardião):** sidebar de identidade, rail contextual, layouts em colunas por tela e contrato responsivo automatizado (E2E). Mobile preservado; verificado em 390/900/1024/1280/1600px.
+
 ## Critérios de priorização
 
 - **P0:** segurança, confiança, correção, bloqueadores de produto.
