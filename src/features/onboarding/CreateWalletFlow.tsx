@@ -168,7 +168,7 @@ export function CreateWalletFlow({ mode, onClose, onDone, initialStep = 0 }: { m
         </section>}
 
         {step === 2 && <section className="wz on" data-s="2">
-          <div className="w-head"><div className="wz-mas sm"><Mascot mood="happy" /></div><div><h1>Anote suas palavras</h1><p>Escreva à mão, na ordem. <span className="demo">demo</span></p></div></div>
+          <div className="w-head"><div className="wz-mas sm"><Mascot mood="happy" /></div><div><h1>Anote suas palavras</h1><p>Escreva à mão, na ordem. <span className="demo">frase de demonstração — não é BIP39</span></p></div></div>
           <div className={`wcard ${revealed ? 'on' : ''}`} id="wcard">
             <div className="wc-top"><b id="wRange">Palavras {page * 6 + 1}–{page * 6 + 6} de 24</b><span id="wTimer">{revealed ? `esconde em ${revealLeft}s` : ''}</span></div>
             <div className="wc-grid" id="wGrid">{pageWords.map((w, i) => <div key={i} className="wd"><span>{page * 6 + i + 1}</span>{revealed ? w : '••••••'}</div>)}</div>

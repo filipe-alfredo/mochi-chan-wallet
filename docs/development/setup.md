@@ -24,7 +24,7 @@ npm run build
 npm start
 ```
 
-`npm start` executa `server.cjs` e serve `index.html` por padrão em `http://localhost:3000/` (ou `PORT`).
+`npm start` executa `scripts/server.cjs` e serve `index.html` por padrão em `http://localhost:3000/` (ou `PORT`).
 
 ## Testes e qualidade
 
@@ -51,8 +51,8 @@ Pipeline: `build:core` (gera `src/js/core/wallet-core.cjs`) → `tsc --noEmit` �
 
 | Variável | Uso | Observado em |
 |---|---|---|
-| `PORT` | Porta do `server.cjs` | `server.cjs` (default 3000) |
-| `NO_OPEN` | Se `1`, não abre browser automaticamente | `server.cjs` |
+| `PORT` | Porta do `scripts/server.cjs` | `scripts/server.cjs` (default 3000) |
+| `NO_OPEN` | Se `1`, não abre browser automaticamente | `scripts/server.cjs` |
 
 ## Troubleshooting rápido
 

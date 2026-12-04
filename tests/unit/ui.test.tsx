@@ -1,11 +1,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HomeScreen } from '../src/features/home/HomeScreen';
-import { ReceiveScreen } from '../src/features/receive/ReceiveScreen';
-import { SendScreen } from '../src/features/send/SendScreen';
-import { ActivityScreen } from '../src/features/activity/ActivityScreen';
-import { ProtectionScreen } from '../src/features/protection/ProtectionScreen';
-import { OnboardingScreen } from '../src/features/onboarding/OnboardingScreen';
+import { HomeScreen } from '../../src/features/home/HomeScreen';
+import { ReceiveScreen } from '../../src/features/receive/ReceiveScreen';
+import { SendScreen } from '../../src/features/send/SendScreen';
+import { ActivityScreen } from '../../src/features/activity/ActivityScreen';
+import { ProtectionScreen } from '../../src/features/protection/ProtectionScreen';
+import { OnboardingScreen } from '../../src/features/onboarding/OnboardingScreen';
 
 beforeEach(() => {
   document.body.className = '';

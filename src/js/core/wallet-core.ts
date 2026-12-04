@@ -1,3 +1,6 @@
+import QRCode from 'qrcode';
+import { validBase58Check, validEip55 } from './address-checksum';
+
 /** Legacy tuple shape kept for backward compatibility with classic-script app. */
 export type CoinTuple = [name: string, symbol: string, color: string, icon: string, balance: number, priceBRL: number, change: string, address: string, network: string, fee: number];
 
@@ -79,12 +82,28 @@ export function validateAddressForNetwork(ad: unknown, networkOrSymbol: unknown)
     dogecoin: /^[DA9][a-km-zA-HJ-NP-Z1-9]{25,39}$/,
   };
   const re = rules[k];
-  return re ? re.test(s) : validateWalletAddress(s);
+  if (!re || !re.test(s)) return false; // unknown network is rejected, not accepted via generic fallback
+
+  const evm = ['eth', 'ethereum', 'polygon', 'arbitrum', 'optimism', 'avalanche'];
+  if (evm.includes(k)) return validEip55(s);
+
+  const base58Legacy = ['btc', 'bitcoin', 'bch', 'bitcoin cash', 'ltc', 'litecoin', 'doge', 'dogecoin'];
+  const isBech32 = /^(bc1|ltc1)/i.test(s);
+  const isCashAddr = s.startsWith('bitcoincash:');
+  if (base58Legacy.includes(k) && !isBech32 && !isCashAddr) return validBase58Check(s);
+
+  // bech32/cashaddr/SOL/XRP checksums are not implemented here; format regex only.
+  return true;
 }
 
 export function isWeakPinValue(pin: unknown): boolean {
   const p = String(pin ?? '');
-  return /^(\d)\1{5}$/.test(p) || '0123456789012345'.includes(p) || '9876543210987654'.includes(p);
+  if (!/^\d{6}$/.test(p)) return true;
+  if (/^(\d)\1{5}$/.test(p)) return true; // 000000
+  if ('0123456789012345'.includes(p) || '9876543210987654'.includes(p)) return true; // 123456, 654321...
+  if (/^(\d{2})\1{2}$/.test(p)) return true; // 121212
+  if (/^(\d{3})\1$/.test(p)) return true; // 123123
+  return false;
 }
 
 export function normalizeBip39Words(input: unknown): string[] {
@@ -107,17 +126,24 @@ function asCoin(coin: Coin | CoinTuple): Coin {
   return Array.isArray(coin) ? coinFromTuple(coin) : coin;
 }
 
-export function qrSvg(seed: string): string {
-  let s = 0;
-  for (const ch of String(seed ?? '')) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
-  const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-  let o = '';
-  const f = (x: number, y: number) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.5" fill="#221246"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".6" fill="#7c4dff"/>`;
-  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
-    if ((x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20) || (x >= 9 && x <= 19 && y >= 9 && y <= 19)) continue;
-    if (r() > 0.5) o += `<rect x="${x}" y="${y}" width="1" height="1" rx=".25" fill="${r() > 0.78 ? '#ff5ca8' : '#221246'}"/>`;
+export interface QRMatrix { size: number; cells: Array<[number, number]> }
+
+/** Real QR encoding via the maintained `qrcode` library (no custom QR algorithm). */
+export function qrMatrix(seed: string): QRMatrix {
+  const qr = QRCode.create(String(seed ?? ''), { errorCorrectionLevel: 'M' });
+  const cells: Array<[number, number]> = [];
+  for (let y = 0; y < qr.modules.size; y++) {
+    for (let x = 0; x < qr.modules.size; x++) if (qr.modules.get(y, x)) cells.push([x, y]);
   }
-  return o + f(0, 0) + f(22, 0) + f(0, 22);
+  return { size: qr.modules.size, cells };
+}
+
+/** SVG fragment with a 2-module quiet zone. Consumers must use viewBox `0 0 size+4 size+4`. */
+export function qrSvg(seed: string): string {
+  const { size, cells } = qrMatrix(seed);
+  let out = `<rect x="0" y="0" width="${size + 4}" height="${size + 4}" fill="#fff"/>`;
+  for (const [x, y] of cells) out += `<rect x="${x + 2}" y="${y + 2}" width="1" height="1" fill="#221246"/>`;
+  return out;
 }
 
 export function calcSendState({ qtyRaw, coin, spdMult }: { qtyRaw: unknown; coin: Coin | CoinTuple; spdMult: number }): SendState {

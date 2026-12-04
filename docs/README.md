@@ -22,7 +22,7 @@
 | `README.md` | active | 2026-12-04 | Baseado em `package.json`, estrutura de `src/`, scripts e testes locais; inclui shell desktop. |
 | `docs/architecture/overview.md` | active | 2026-12-04 | Inclui a seção de experiência desktop (Painel Guardião). |
 | `docs/development/setup.md` | active | 2026-12-03 | Comandos verificados contra `package.json`. |
-| `docs/reference/scripts-and-config.md` | active | 2026-12-03 | Inclui variáveis `PORT`/`NO_OPEN` observadas em `server.cjs`. |
+| `docs/reference/scripts-and-config.md` | active | 2026-12-03 | Inclui variáveis `PORT`/`NO_OPEN` observadas em `scripts/server.cjs`. |
 | `docs/ai/project-context.md` | active | 2026-12-03 | L1: contexto essencial, sem dump completo. |
 | `docs/roadmap/product-roadmap.md` | active | 2026-12-04 | Roadmap priorizado; registra entregas de UX e segurança. |
 | `docs/security/threat-model.md` | active | 2026-12-04 | Escopo demo declarado; não cobre uso com fundos reais. |
